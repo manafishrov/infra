@@ -76,6 +76,11 @@ locals {
       type    = "CNAME"
       content = "manafishrov.github.io"
     }
+    sim2 = {
+      name    = "sim2"
+      type    = "CNAME"
+      content = "manafishrov.github.io"
+    }
 
     s3 = {
       name    = "s3"
