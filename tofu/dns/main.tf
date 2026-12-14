@@ -37,17 +37,6 @@ locals {
       content = "lovable_verify=1633dd859817ff1068321b7dd3f0fa29bdb51a5cd7a4e94962465cd91130c1dc"
     }
 
-    sim = {
-      name    = "sim"
-      type    = "A"
-      content = "185.158.133.1"
-    }
-    lovable_sim = {
-      name    = "_lovable.sim"
-      type    = "TXT"
-      content = "lovable_verify=868dafebfa40ff43475f6a3a4c9c535837b9a2f7ecd4dc245bf2a50034863bf0"
-    }
-
     shopline = {
       name    = "vip"
       type    = "CNAME"
@@ -76,8 +65,8 @@ locals {
       type    = "CNAME"
       content = "manafishrov.github.io"
     }
-    sim2 = {
-      name    = "sim2"
+    sim = {
+      name    = "sim"
       type    = "CNAME"
       content = "manafishrov.github.io"
     }
