@@ -3,7 +3,9 @@ locals {
     support  = "Support Mailbox"
     business = "Business Mailbox"
     accounts = "Accounts Mailbox"
-    infra    = "Infrastructure Mailbox"
+    # Stalwart takes a new mailbox's address from this name, so "Dev" becomes
+    # dev@. Renaming it later keeps the address.
+    dev = "Dev"
   }
 }
 
