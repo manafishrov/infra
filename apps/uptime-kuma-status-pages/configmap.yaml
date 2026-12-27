@@ -37,7 +37,6 @@ data:
             {"name": "Manafish Nextcloud Whiteboard"},
             {"name": "Manafish Pocket ID"},
             {"name": "Manafish Vaultwarden"},
-            {"name": "Manafish n8n"},
             {"name": "Manafish Mail"}
           ]
         }
