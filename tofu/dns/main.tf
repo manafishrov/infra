@@ -242,29 +242,6 @@ locals {
       content = "dkim.smtp2go.net"
     }
 
-    resend_links = {
-      name    = "links"
-      type    = "CNAME"
-      content = "links1.resend-dns.com"
-    }
-
-    resend_dkim = {
-      name    = "resend._domainkey"
-      type    = "TXT"
-      content = "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCkYxvtpXbMgl49rXHgqEpUTaEuqo5vlpBk5TtPl2K/tWYYsofIPDgKh7jxzyiezCD4nB00RAQFiKAxzWCZhHPYb2tvaHJUjJ6x1dlXo+K1JJ1ojfSbch7VUHKgnQcqbDY88KeZiJMl6dba7TgP6+Pkf6z+sM9Xnj8m3f6fVEWwuwIDAQAB"
-    }
-    resend_send_mx = {
-      name     = "send"
-      type     = "MX"
-      content  = "feedback-smtp.eu-west-1.amazonses.com"
-      priority = 10
-    }
-    resend_send_spf = {
-      name    = "send"
-      type    = "TXT"
-      content = "v=spf1 include:amazonses.com ~all"
-    }
-
     shopline_dkim_1 = {
       name    = "p2gdop53qr32xn65dpvz4p43yqbqn5ah._domainkey"
       type    = "CNAME"

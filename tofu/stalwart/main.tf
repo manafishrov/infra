@@ -112,26 +112,6 @@ resource "stalwart_tracer_stdout" "stdout" {
   multiline     = false
 }
 
-# __generated__ by OpenTofu from "jdzlxtboapaa"
-resource "stalwart_mta_route_relay" "mx" {
-  host                = "smtp.resend.com"
-  allow_invalid_certs = false
-  # The API returns write-only values masked. Keeping the imported Value
-  # source with a null secret makes the provider preserve the existing value.
-  auth_secret = {
-    file_path     = null
-    secret        = null
-    type          = "Value"
-    variable_name = null
-  }
-  auth_username = "resend"
-  description   = "Resend smarthost for external Manafish mail"
-  implicit_tls  = true
-  name          = "mx"
-  port          = 465
-  protocol      = "smtp"
-}
-
 # __generated__ by OpenTofu from "jdzlxs2saiaa"
 resource "stalwart_certificate" "wildcard" {
   certificate = {
