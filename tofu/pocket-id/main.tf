@@ -1,4 +1,5 @@
 resource "pocketid_application_config" "recovery" {
+  smtp_enabled          = "true"
   smtp_host             = "smtp.resend.com"
   smtp_port             = "465"
   smtp_from             = "noreply@manafishrov.com"
@@ -7,8 +8,10 @@ resource "pocketid_application_config" "recovery" {
   smtp_tls              = "tls"
   smtp_skip_cert_verify = "false"
 
-  email_one_time_access_as_admin_enabled           = "true"
-  email_one_time_access_as_unauthenticated_enabled = "true"
+  # v3 leaves admins out of emailed login codes by default. Keep them included:
+  # this is how an admin without a passkey gets back in.
+  email_login_codes            = "enabled"
+  email_login_codes_for_admins = "true"
 }
 
 resource "pocketid_group" "vaultwarden" {
