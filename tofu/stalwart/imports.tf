@@ -6,8 +6,8 @@ import {
   id = "jdzlxtbqarqa"
 }
 import {
-  to = stalwart_mta_route_relay.mx
-  id = "jdzlxtboapaa"
+  to = stalwart_mta_route_relay.smtp2go
+  id = "jvmavpcsabaa"
 }
 import {
   to = stalwart_application.webui
