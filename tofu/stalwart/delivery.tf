@@ -32,3 +32,44 @@ import {
   to = stalwart_mta_stage_auth.server
   id = "singleton"
 }
+
+# All remote mail leaves through SMTP2GO; the backend reads the password
+# from its own environment, not the OpenTofu runner.
+resource "stalwart_mta_route_relay" "smtp2go" {
+  name                = "smtp2go"
+  description         = "SMTP2GO smarthost for external mail"
+  host                = "mail-eu.smtp2go.com"
+  port                = 465
+  protocol            = "smtp"
+  implicit_tls        = true
+  allow_invalid_certs = false
+  auth_username       = "stalwart-manafish"
+  auth_secret = {
+    type          = "EnvironmentVariable"
+    variable_name = "STALWART_SMTP2GO_PASSWORD"
+  }
+}
+
+# By default a retry after a TLS error uses the seeded "invalid-tls" strategy,
+# which accepts any certificate, even on an implicit TLS relay. That must never
+# carry relay credentials.
+resource "stalwart_mta_tls_strategy" "smtp2go" {
+  name                = "smtp2go"
+  description         = "Required, verified TLS to the SMTP2GO relay"
+  start_tls           = "require"
+  allow_invalid_certs = false
+}
+
+resource "stalwart_mta_outbound_strategy" "this" {
+  route = {
+    match = [{
+      if   = "is_local_domain(rcpt_domain)"
+      then = "'local'"
+    }]
+    else = "'${stalwart_mta_route_relay.smtp2go.name}'"
+  }
+  tls = {
+    match = []
+    else  = "'${stalwart_mta_tls_strategy.smtp2go.name}'"
+  }
+}
