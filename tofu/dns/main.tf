@@ -214,7 +214,7 @@ locals {
     stalwart_spf = {
       name    = "@"
       type    = "TXT"
-      content = "v=spf1 mx -all"
+      content = "v=spf1 mx include:spf.smtp2go.com -all"
     }
 
     # Stalwart signs with these; the private keys live in infra-secrets.
@@ -227,6 +227,19 @@ locals {
       name    = "stalwart-ed25519._domainkey"
       type    = "TXT"
       content = "v=DKIM1; k=ed25519; p=lkxrpwQPeXQR8sppBRJKTkOOE+ZX9BDpeRLhithgrSU="
+    }
+
+    # SMTP2GO outbound relay: bounce return path and DKIM. Its link-tracking
+    # CNAME is left out because tracking stays off.
+    smtp2go_return_path = {
+      name    = "em1400169"
+      type    = "CNAME"
+      content = "return.smtp2go.net"
+    }
+    smtp2go_dkim = {
+      name    = "s1400169._domainkey"
+      type    = "CNAME"
+      content = "dkim.smtp2go.net"
     }
 
     resend_links = {
