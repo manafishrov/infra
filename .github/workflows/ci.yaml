@@ -33,15 +33,35 @@ jobs:
       - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
       - name: Install Tools
         run: nix profile install nixpkgs#kustomize nixpkgs#kubeconform
+      # GitHub throttles raw file downloads when several runs start together, so
+      # keep fetched schemas between runs and retry the ones that fail.
+      - name: Cache Kubernetes schemas
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ hashFiles('apps/**', 'public-redirects/**') }}
+          restore-keys: kubeconform-
       - name: Validate Kubernetes Manifests
         run: |
-          kustomize build . | \
-          kubeconform \
-            -strict \
-            -ignore-missing-schemas \
-            -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            -verbose
+          mkdir -p ~/.cache/kubeconform
+          kustomize build . > "$RUNNER_TEMP/manifests.yaml"
+          for attempt in 1 2 3 4; do
+            if kubeconform \
+              -strict \
+              -ignore-missing-schemas \
+              -cache ~/.cache/kubeconform \
+              -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+              -verbose \
+              "$RUNNER_TEMP/manifests.yaml" > "$RUNNER_TEMP/result.txt" 2>&1; then
+              cat "$RUNNER_TEMP/result.txt"
+              exit 0
+            fi
+            cat "$RUNNER_TEMP/result.txt"
+            grep -q 'failed downloading schema' "$RUNNER_TEMP/result.txt" || exit 1
+            [ "$attempt" = 4 ] || sleep "$((attempt * 20))"
+          done
+          exit 1
 
   validate-tofu:
     needs: discover
