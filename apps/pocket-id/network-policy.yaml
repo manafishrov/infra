@@ -60,6 +60,21 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # The first v3 start downloads the tool that upgrades the v2 database.
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: release-assets.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Names and icons of passkey authenticators.
+    - toFQDNs:
+        - matchName: c-mds.fidoalliance.org
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toFQDNs:
         - matchName: smtp.resend.com
       toPorts:

@@ -86,12 +86,6 @@
       "automerge": false
     },
     {
-      "description": "Keep Pocket ID compatible with trozz/pocketid 2.5.0: 2.19 renames required application config fields the provider still sends. Lift after a provider release models the new fields.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/pocket-id/pocket-id"],
-      "allowedVersions": "<2.19.0"
-    },
-    {
       "description": "Stalwart is absent from the OpenTofu registry. Discover official GitHub releases; qualify each update with the pinned CI mirror and provider lock.",
       "matchDatasources": ["terraform-provider"],
       "matchPackageNames": ["tahacodes/stalwart"],
