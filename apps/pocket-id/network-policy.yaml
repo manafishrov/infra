@@ -67,9 +67,3 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    - toFQDNs:
-        - matchName: smtp.resend.com
-      toPorts:
-        - ports:
-            - port: "465"
-              protocol: TCP

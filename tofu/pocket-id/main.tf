@@ -1,17 +1,18 @@
+# Pocket ID sends no email: everyone's address is a mailbox that itself needs a
+# Pocket ID login, so an emailed code can't help someone who is locked out. Use a
+# one-time login link from the admin page, or `pocket-id one-time-access-token`
+# in the pod. Keep these values set: the provider leaves live settings as they
+# are when they are removed from here.
 resource "pocketid_application_config" "recovery" {
-  smtp_enabled          = "true"
-  smtp_host             = "smtp.resend.com"
-  smtp_port             = "465"
-  smtp_from             = "noreply@manafishrov.com"
-  smtp_user             = "resend"
-  smtp_password         = var.manafishrov_pocketid_resend_smtp_password
-  smtp_tls              = "tls"
-  smtp_skip_cert_verify = "false"
+  smtp_enabled  = "false"
+  smtp_host     = ""
+  smtp_port     = ""
+  smtp_from     = ""
+  smtp_user     = ""
+  smtp_password = ""
 
-  # v3 leaves admins out of emailed login codes by default. Keep them included:
-  # this is how an admin without a passkey gets back in.
-  email_login_codes            = "enabled"
-  email_login_codes_for_admins = "true"
+  email_login_codes            = "disabled"
+  email_login_codes_for_admins = "false"
 }
 
 resource "pocketid_group" "vaultwarden" {
