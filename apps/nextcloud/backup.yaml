@@ -8,16 +8,17 @@ metadata:
     # Flux reconciles the otherwise declarative ReplicationSource.
     kustomize.toolkit.fluxcd.io/ssa: Merge
 spec:
-  paused: true
   sourcePVC: data-nextcloud-0
   restic:
-    repository: manata-restic-nextcloud-pvc
+    repository: freddo-restic-nextcloud-pvc
     pruneIntervalDays: 36500
     retain:
       within: 100y
     moverSecurityContext:
       runAsUser: 33
       runAsGroup: 33
+      fsGroup: 33
+      fsGroupChangePolicy: OnRootMismatch
     copyMethod: Snapshot
     volumeSnapshotClassName: mayastor-snapshot
     cacheStorageClassName: openebs-single-replica
@@ -182,7 +183,6 @@ metadata:
   name: nextcloud-backup
   namespace: manafishrov-nextcloud
 spec:
-  suspend: true
   schedule: "15 4 * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
@@ -268,7 +268,7 @@ spec:
                   value: /cache
               envFrom:
                 - secretRef:
-                    name: manata-restic-nextcloud-postgres
+                    name: freddo-restic-nextcloud-postgres
               resources:
                 requests:
                   cpu: 100m

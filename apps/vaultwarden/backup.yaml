@@ -4,12 +4,11 @@ metadata:
   name: vaultwarden-data-backup
   namespace: manafishrov-vaultwarden
 spec:
-  paused: true
   sourcePVC: data-vaultwarden-0
   trigger:
     schedule: "40 3 * * *"
   restic:
-    repository: manata-restic-vaultwarden-pvc
+    repository: freddo-restic-vaultwarden-pvc
     pruneIntervalDays: 36500
     retain:
       within: 100y
@@ -17,6 +16,7 @@ spec:
       runAsUser: 1000
       runAsGroup: 1000
       fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
     copyMethod: Snapshot
     volumeSnapshotClassName: mayastor-snapshot
     cacheStorageClassName: openebs-single-replica
