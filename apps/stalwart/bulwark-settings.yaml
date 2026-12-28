@@ -17,21 +17,20 @@ metadata:
   name: bulwark-settings-backup
   namespace: manafishrov-stalwart
 spec:
-  # Manata is offline. Do not initialize or contact its repository yet.
-  paused: true
   sourcePVC: bulwark-settings
   trigger:
     schedule: "30 */6 * * *"
   restic:
-    repository: manata-restic-manafishrov-bulwark-settings
-    pruneIntervalDays: 30
+    repository: freddo-restic-manafishrov-bulwark-settings
+    # freddo forgets and prunes server-side and rejects client deletes.
+    pruneIntervalDays: 36500
     retain:
-      daily: 14
-      weekly: 8
-      monthly: 12
+      within: 100y
     moverSecurityContext:
       runAsUser: 1001
       runAsGroup: 1001
+      fsGroup: 1001
+      fsGroupChangePolicy: OnRootMismatch
     copyMethod: Snapshot
     volumeSnapshotClassName: mayastor-snapshot
     cacheStorageClassName: openebs-single-replica

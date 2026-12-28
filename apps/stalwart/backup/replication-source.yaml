@@ -4,22 +4,20 @@ metadata:
   name: stalwart-data-backup
   namespace: manafishrov-stalwart
 spec:
-  # Keep the complete Manata backup setup reconciled but disabled until the
-  # host is online and its repository has been initialized.
-  paused: true
   sourcePVC: data-stalwart-0
   trigger:
     schedule: "10 */6 * * *"
   restic:
-    repository: manata-restic-manafishrov-stalwart-pvc
-    pruneIntervalDays: 30
+    repository: freddo-restic-manafishrov-stalwart-pvc
+    # freddo forgets and prunes server-side and rejects client deletes.
+    pruneIntervalDays: 36500
     retain:
-      daily: 14
-      weekly: 8
-      monthly: 12
+      within: 100y
     moverSecurityContext:
       runAsUser: 2000
       runAsGroup: 2000
+      fsGroup: 2000
+      fsGroupChangePolicy: OnRootMismatch
     copyMethod: Snapshot
     volumeSnapshotClassName: mayastor-snapshot
     cacheStorageClassName: openebs-single-replica
