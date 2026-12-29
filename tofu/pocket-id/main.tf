@@ -54,3 +54,65 @@ resource "pocketid_client" "nextcloud" {
     pocketid_group.management.id,
   ])
 }
+
+# Everyone in this group shares the team's one space.
+resource "pocketid_group" "opencloud" {
+  name          = "opencloud"
+  friendly_name = "OpenCloud Users"
+}
+
+# The apps use fixed public client IDs, so each gets a client with that ID.
+# The web client's ID is set to match WEB_OIDC_CLIENT_ID.
+locals {
+  opencloud_clients = {
+    web = {
+      name      = "OpenCloud"
+      client_id = "OpenCloudWeb"
+      callback_urls = [
+        "https://files.manafishrov.com/",
+        "https://files.manafishrov.com/oidc-callback.html",
+        "https://files.manafishrov.com/oidc-silent-redirect.html",
+      ]
+      logout_callback_urls = ["https://files.manafishrov.com"]
+      launch_url           = "https://files.manafishrov.com"
+    }
+    desktop = {
+      name                 = "OpenCloud Desktop"
+      client_id            = "OpenCloudDesktop"
+      callback_urls        = ["http://127.0.0.1", "http://localhost"]
+      logout_callback_urls = null
+      launch_url           = null
+    }
+    android = {
+      name                 = "OpenCloud Android"
+      client_id            = "OpenCloudAndroid"
+      callback_urls        = ["oc://android.opencloud.eu"]
+      logout_callback_urls = null
+      launch_url           = null
+    }
+    ios = {
+      name                 = "OpenCloud iOS"
+      client_id            = "OpenCloudIOS"
+      callback_urls        = ["oc://ios.opencloud.eu"]
+      logout_callback_urls = null
+      launch_url           = null
+    }
+  }
+}
+
+resource "pocketid_client" "opencloud" {
+  for_each = local.opencloud_clients
+
+  name                 = each.value.name
+  client_id            = each.value.client_id
+  callback_urls        = each.value.callback_urls
+  logout_callback_urls = each.value.logout_callback_urls
+  launch_url           = each.value.launch_url
+  is_public            = true
+  pkce_enabled         = true
+
+  allowed_user_groups = sort([
+    pocketid_group.opencloud.id,
+    pocketid_group.admin.id,
+  ])
+}
