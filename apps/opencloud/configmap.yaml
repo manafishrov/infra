@@ -1,0 +1,27 @@
+# Merged into OpenCloud's built-in CSP: the web app talks to Pocket ID for
+# login and silent token renewal.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencloud-config
+  namespace: manafishrov-opencloud
+data:
+  csp.yaml: |
+    directives:
+      connect-src:
+        - 'https://id.manafishrov.com'
+      frame-src:
+        - 'https://id.manafishrov.com'
+  # Everyone shares one space. Light users have no personal space and cannot
+  # create one, so no file can end up outside it. The first match wins, so an
+  # administrator who is also in the opencloud group stays an administrator.
+  proxy.yaml: |
+    role_assignment:
+      driver: oidc
+      oidc_role_mapper:
+        role_claim: groups
+        role_mapping:
+          - role_name: admin
+            claim_value: admin
+          - role_name: user-light
+            claim_value: opencloud
