@@ -17,7 +17,7 @@ consumer cluster repo, not here.
 - `apps/<name>/` — per-app bundle (Namespace, NetworkPolicy, HTTPRoute,
   Services, StatefulSet/Deployment). App secrets live at
   `../infra-secrets/apps/<name>/`.
-  - Apps: `nextcloud`, `opencloud`, `pocket-id`, `stalwart`, `vaultwarden`
+  - Apps: `leafen`, `nextcloud`, `opencloud`, `pocket-id`, `stalwart`, `vaultwarden`
 - `public-redirects/` — shared public namespace + redirect HTTPRoutes
 - `tofu/<stack>/` — one OpenTofu root module per stack:
   - `rustfs` — firmware S3 bucket (public-read) with a matching CI IAM
@@ -77,8 +77,8 @@ Conventional Commits, focused on **why**.
 
 - Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`, `revert`.
   `chore(deps)` reserved for Renovate.
-- Scopes: `nextcloud`, `opencloud`, `pocket-id`, `stalwart`, `vaultwarden`,
-  `public-redirects`, `tofu/rustfs`, `tofu/dns`,
+- Scopes: `leafen`, `nextcloud`, `opencloud`, `pocket-id`, `stalwart`,
+  `vaultwarden`, `public-redirects`, `tofu/rustfs`, `tofu/dns`,
   `tofu/pocket-id`, `tofu/postgres`, `flake`, `ci`, or a new app name.
 - Subject: imperative, lowercase, ≤72 chars, no period.
 

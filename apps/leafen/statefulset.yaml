@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: leafen
+  namespace: manafishrov-leafen
+spec:
+  replicas: 1
+  serviceName: leafen-internal
+  selector:
+    matchLabels:
+      app: leafen
+  template:
+    metadata:
+      labels:
+        app: leafen
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: leafen
+          image: ghcr.io/leafen-org/leafen:1.0.1@sha256:b1f9a51f5364c6a8fe4efd10a866ec4bd0b1ca40877d4f265760f94696821be1
+          env:
+            - name: LEAFEN_PUBLIC_URL
+              value: https://leafen.manafishrov.com
+            - name: LEAFEN_SERVICES
+              value: pages,messenger,drive,office
+            - name: TZ
+              value: Europe/Oslo
+          ports:
+            - name: http
+              containerPort: 8090
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            # Leafen sizes its caches and request limits from the memory limit.
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          # Data migrations run before the first healthy answer after an update.
+          startupProbe:
+            httpGet:
+              path: /api/leafen/v1/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/leafen/v1/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/leafen/v1/health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: nvme-ha
+        resources:
+          requests:
+            storage: 20Gi

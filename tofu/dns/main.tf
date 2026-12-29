@@ -96,6 +96,11 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
+    leafen = {
+      name    = "leafen"
+      type    = "CNAME"
+      content = "router.asgard.michaelbrusegard.com"
+    }
     office = {
       name    = "office"
       type    = "CNAME"
