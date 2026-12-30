@@ -37,6 +37,17 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # The Mail app reads and sends through Stalwart.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: manafishrov-stalwart
+            k8s:app: stalwart
+      toPorts:
+        - ports:
+            - port: "465"
+              protocol: TCP
+            - port: "993"
+              protocol: TCP
     # Notion import and link previews.
     - toEntities:
         - world
