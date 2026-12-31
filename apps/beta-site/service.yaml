@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: beta-site
+  namespace: manafishrov-leafen
+spec:
+  selector:
+    app: beta-site
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
