@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Manafish Beta Testers</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --background: light-dark(#fafafa, #0c0c0e);
+    --foreground: light-dark(#18181b, #fafafa);
+    --card: light-dark(#ffffff, #18181b);
+    --muted: light-dark(#5f5f6a, #a1a1aa);
+    --border: light-dark(#dedee3, #2e2e33);
+    --input: light-dark(#8b8b96, #71717a);
+    --ring: light-dark(#2563eb, #60a5fa);
+    --error: light-dark(#b73832, #f28c7e);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem;
+    background: var(--background); color: var(--foreground);
+    font: 1rem/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  main {
+    width: 100%; max-width: 23rem; padding: 2.5rem 2rem 2rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: .5rem;
+  }
+  svg { display: block; width: 4rem; height: 4rem; margin: 0 auto 1.25rem; }
+  h1 { font-size: 1.25rem; font-weight: 600; text-align: center; }
+  .lead { margin: .25rem 0 1.75rem; color: var(--muted); text-align: center; }
+  label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 500; }
+  input, button { width: 100%; height: 2.75rem; border-radius: .25rem; font: inherit; }
+  input { padding: 0 .75rem; background: transparent; color: inherit; border: 1px solid var(--input); }
+  input[aria-invalid=true] { border-color: var(--error); }
+  button { margin-top: 1rem; border: 0; background: #2563eb; color: #fff; font-weight: 500; cursor: pointer; }
+  button:hover { background: #1d4ed8; }
+  button:disabled { opacity: .7; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  #error { min-height: 1.5rem; margin-top: .375rem; font-size: .875rem; color: var(--error); }
+  .help { margin-top: 1rem; font-size: .875rem; color: var(--muted); text-align: center; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true">
+    <path transform="matrix(.77743 0 0 .77743 512 433.99)" d="m0 513.68-444.86-256.84v-513.68l444.86-256.84 444.86 256.84v513.68z" fill="none" stroke="currentColor" stroke-width="77.177"/>
+    <path transform="translate(0 -74.664)" d="m512 946.67-376.44-652.01h752.87z" fill="var(--card)" stroke="currentColor" stroke-width="60"/>
+    <path transform="matrix(1.6941 0 0 .56923 -355.37 147.88)" d="m512 512-252.88-438h505.76z"/>
+    <path transform="matrix(.5 0 0 1 256 145.75)" d="m512 727.33-249.42-432.01 249.42 119.93 249.42-119.93z"/>
+    <path transform="translate(0 -296.67)" d="m512 1264.2 62.355-99.572 209.65-117.41 73.846 117.41-345.85 156.02-345.85-156.02 73.846-117.41 209.64 117.41z"/>
+  </svg>
+  <h1>Manafish Beta Testers</h1>
+  <p class="lead">Enter the password to continue</p>
+  <form>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="error" required autofocus>
+    <p id="error" role="alert"></p>
+    <button>Continue</button>
+  </form>
+  <noscript><p class="help">This page needs JavaScript.</p></noscript>
+  <p class="help">Lost the password? <a href="mailto:support@manafishrov.com">Contact us</a></p>
+</main>
+<script>
+  // The cookie holds a key made slowly from the password, never the password.
+  // The proxy knows the same key and compares the two on every request.
+  const cookie = (value, age) => {
+    document.cookie = `beta_site=${value}; Path=/; Max-Age=${age}; Secure; SameSite=Lax`;
+  };
+  const form = document.querySelector('form');
+  const input = document.getElementById('password');
+  const error = document.getElementById('error');
+  const button = document.querySelector('button');
+  const fail = (text) => {
+    cookie('', 0);
+    error.textContent = text;
+    input.setAttribute('aria-invalid', 'true');
+    button.disabled = false;
+    input.select();
+  };
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    error.textContent = '';
+    input.removeAttribute('aria-invalid');
+    try {
+      const bytes = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', bytes.encode(input.value.trim()), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: bytes.encode('beta.manafishrov.com'), iterations: 600000 }, key, 256);
+      cookie([...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join(''), 60 * 60 * 24 * 30);
+      const answer = await fetch('/unlock', { cache: 'no-store' });
+      if (answer.status === 204) location.reload();
+      else if (answer.status === 401) fail('That password is not right. Try again.');
+      else fail('Something went wrong. Try again in a moment.');
+    } catch {
+      fail('Something went wrong. Try again in a moment.');
+    }
+  });
+</script>
+</body>
+</html>
