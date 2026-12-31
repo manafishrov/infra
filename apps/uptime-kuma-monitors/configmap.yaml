@@ -80,6 +80,17 @@ data:
         "active": true
       },
       {
+        "name": "Manafish Beta Site",
+        "type": "http",
+        "parent_name": "manafish[0]",
+        "url": "https://beta.manafishrov.com",
+        "accepted_statuscodes": ["401"],
+        "interval": 60,
+        "max_retries": 3,
+        "retry_interval": 30,
+        "active": true
+      },
+      {
         "name": "Manafish Pocket ID",
         "type": "http",
         "parent_name": "manafish[0]",
