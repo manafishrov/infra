@@ -91,11 +91,6 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
-    drive = {
-      name    = "drive"
-      type    = "CNAME"
-      content = "router.asgard.michaelbrusegard.com"
-    }
     leafen = {
       name    = "leafen"
       type    = "CNAME"
