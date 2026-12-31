@@ -80,4 +80,6 @@ spec:
         storageClassName: ssd-ha
         resources:
           requests:
-            storage: 1200Gi
+            # Backups need 40% of this free on each disk it lands on. Grow it
+            # once Nextcloud's volume is gone.
+            storage: 900Gi
