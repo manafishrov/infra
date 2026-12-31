@@ -119,5 +119,15 @@ data:
         "max_retries": 3,
         "retry_interval": 30,
         "active": true
+      },
+      {
+        "name": "Manafish Hermes",
+        "type": "http",
+        "parent_name": "manafish[0]",
+        "url": "http://hermes.manafishrov-hermes.svc.cluster.local:8642/health",
+        "interval": 60,
+        "max_retries": 3,
+        "retry_interval": 30,
+        "active": true
       }
     ]

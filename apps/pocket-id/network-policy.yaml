@@ -38,6 +38,9 @@ spec:
         - matchLabels:
             k8s:app: leafen
             k8s:io.kubernetes.pod.namespace: manafishrov-leafen
+        - matchLabels:
+            k8s:app: hermes
+            k8s:io.kubernetes.pod.namespace: manafishrov-hermes
       toPorts:
         - ports:
             - port: "1411"

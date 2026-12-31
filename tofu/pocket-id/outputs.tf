@@ -24,3 +24,12 @@ output "manafishrov_leafen_pocketid_client_secret" {
   value     = pocketid_client.leafen.client_secret
   sensitive = true
 }
+
+output "manafishrov_hermes_pocketid_client_id" {
+  value = pocketid_client.hermes.id
+}
+
+output "manafishrov_hermes_pocketid_client_secret" {
+  value     = pocketid_client.hermes.client_secret
+  sensitive = true
+}

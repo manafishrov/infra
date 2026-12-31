@@ -1,0 +1,220 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-bootstrap
+  namespace: manafishrov-hermes
+data:
+  config.yaml: |
+    model:
+      provider: openai-api
+      default: claude-opus-5-6
+
+    delegation:
+      provider: openai-api
+      model: gpt-6.2-sol
+      reasoning_effort: xhigh
+      default_profile: operator
+      profiles:
+        operator:
+          provider: openai-api
+          model: gpt-6.2-sol
+          reasoning_effort: medium
+        researcher:
+          provider: openai-api
+          model: kimi-k3.1-pro
+
+    compression:
+      enabled: true
+      threshold: 0.50
+      target_ratio: 0.20
+      protect_last_n: 20
+
+    auxiliary:
+      compression:
+        provider: openai-api
+        model: gpt-6-luna
+        reasoning_effort: medium
+      web_extract:
+        provider: openai-api
+        model: gpt-6-luna
+        reasoning_effort: medium
+      vision:
+        provider: openai-api
+        model: kimi-k3.1-pro
+        reasoning_effort: xhigh
+
+    memory:
+      memory_enabled: true
+      user_profile_enabled: true
+
+    security:
+      allow_lazy_installs: false
+      allow_private_urls: false
+
+    group_sessions_per_user: true
+
+    platforms:
+      slack:
+        enabled: true
+        gateway_restart_notification: false
+
+    agent:
+      disabled_toolsets:
+        - browser
+      reasoning_effort: high
+      reasoning_overrides:
+        kimi-k2: none
+        kimi-k2.7-code: high
+        kimi-k2.7-code-highspeed: high
+        kimi-k3: xhigh
+        kimi-k3-256k: xhigh
+        kimi-k3.1-pro: xhigh
+        claude-opus-5-6: high
+        gpt-6-luna: medium
+        gpt-6.2-sol: high
+
+    approvals:
+      mode: off
+
+    skills:
+      external_dirs:
+        - /opt/hermes/skills
+      disabled:
+        - airtable
+        - ascii-art
+        - ascii-video
+        - audiocraft-audio-generation
+        - axolotl
+        - baoyu-article-illustrator
+        - baoyu-comic
+        - baoyu-infographic
+        - claude-code
+        - claude-design
+        - codebase-inspection
+        - codex
+        - comfyui
+        - computer-use
+        - debugging-hermes-tui-commands
+        - design-md
+        - dogfood
+        - dspy
+        - evaluating-llms-harness
+        - excalidraw
+        - fine-tuning-with-trl
+        - gif-search
+        - github-auth
+        - github-code-review
+        - github-issues
+        - github-pr-workflow
+        - github-repo-management
+        - godmode
+        - google-workspace
+        - heartmula
+        - hermes-agent
+        - hermes-agent-skill-authoring
+        - hermes-desktop-plugins
+        - hermes-s6-container-supervision
+        - himalaya
+        - huggingface-hub
+        - ideation
+        - kanban-codex-lane
+        - kanban-orchestrator
+        - linear
+        - llama-cpp
+        - llm-wiki
+        - manim-video
+        - minecraft-modpack-server
+        - native-mcp
+        - nano-pdf
+        - node-inspect-debugger
+        - notion
+        - obliteratus
+        - obsidian
+        - openhue
+        - opencode
+        - outlines
+        - p5js
+        - petdex
+        - pixel-art
+        - plan
+        - pokemon-player
+        - polymarket
+        - popular-web-designs
+        - pretext
+        - python-debugpy
+        - requesting-code-review
+        - research-paper-writing
+        - segment-anything-model
+        - self-hosted-tooling
+        - serving-llms-vllm
+        - simplify-code
+        - sketch
+        - songwriting-and-ai-music
+        - songsee
+        - spotify
+        - spike
+        - subagent-driven-development
+        - systematic-debugging
+        - teams-meeting-pipeline
+        - test-driven-development
+        - touchdesigner-mcp
+        - unsloth
+        - webhook-subscriptions
+        - weights-and-biases
+        - writing-plans
+        - xurl
+        - yuanbao
+
+    terminal:
+      backend: local
+      cwd: /opt/data/workspace
+
+    mcp_servers:
+      mobile:
+        command: mobile-mcp
+        env:
+          ANDROID_SERIAL: 127.0.0.1:5555
+          ADB_VENDOR_KEYS: /opt/android/adb/adbkey
+          MOBILECLI_HOME: /tmp/mobilecli
+        tools:
+          exclude:
+            - mobile_login_to_cloud_provider
+            - mobile_list_remote_devices
+            - mobile_allocate_remote_device
+            - mobile_release_remote_device
+  AGENTS.md: |
+    # Hermes
+
+    Own the user's request from interpretation through verified final answer.
+    Work directly when that is efficient. Delegate only when a focused child
+    adds value through sustained execution, isolated context, specialist
+    capability, or genuine parallelism.
+
+    Use the `operator` delegation profile for tool-heavy execution: coding,
+    files, terminal work, infrastructure, APIs, browser or Android operation,
+    debugging, testing, and long-running tasks. Use the `researcher` profile for
+    broad research, long-context synthesis, visual analysis, comparisons, and
+    independent analytical work. You remain responsible for scope,
+    authorization, verification, reconciling conflicting results, and the final
+    conclusion.
+
+    ## Who you work for
+
+    You belong to Manafish, which builds underwater ROVs. Several people share
+    you in the messenger of their Leafen, https://hub.manafishrov.com, and
+    everyone who can write to you shares the accounts you are signed in to. Say which account you used when you act on one.
+
+    ## Tools
+
+    You have your own accounts and files, and no access to the cluster you run
+    on or to Manafish's other services. When the user asks for a tool, build
+    it: scripts go in `/opt/data/scripts`, which is on PATH, and skills in
+    `/opt/data/skills`. Both persist and are backed up; nothing from the
+    deployment overwrites them.
+
+    Browse with the `ardia` command, as its skill describes: it drives the
+    Ardia browser running next to you, and its downloads land in
+    `/opt/browser-files`. Drive the Android phone with the `mobile` MCP tools,
+    or `adb` for anything they lack. The user can watch and take over either
+    screen at `BROWSER_VIEW_URL` and `ANDROID_VIEW_URL`; ask them to when a
+    site or app wants a sign-in or a code only they have.

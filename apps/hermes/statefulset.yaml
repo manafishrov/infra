@@ -1,0 +1,670 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hermes
+  namespace: manafishrov-hermes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes
+  serviceName: hermes-internal
+  template:
+    metadata:
+      annotations:
+        configmap.reloader.stakater.com/reload: hermes-bootstrap
+        secret.reloader.stakater.com/reload: hermes-env,manafishrov-pocket-id-outputs
+      labels:
+        app: hermes
+    spec:
+      automountServiceAccountToken: false
+      # The ardia command trusts Ardia's control socket only when it can see
+      # the browser process behind it. Android boots in its own PID namespace
+      # under crun, so its init still runs as PID 1.
+      shareProcessNamespace: true
+      # Resolve the tunnel-only AI endpoint locally. CoreDNS remains available
+      # during NetBird bootstrap; the Hermes NetBird nameserver group
+      # forwards other queries to CoreDNS once the sidecar has connected.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 127.0.0.153
+          - 10.43.0.10
+        searches:
+          - manafishrov-hermes.svc.cluster.local
+          - svc.cluster.local
+          - cluster.local
+        options:
+          - name: ndots
+            value: "1"
+          - name: timeout
+            value: "1"
+          - name: attempts
+            value: "2"
+      terminationGracePeriodSeconds: 75
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - amd64
+      securityContext:
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        # The NetBird operator prepends its restartable init sidecar, from the
+        # SidecarProfile in michaelbrusegard/infra. Preserve cluster-local
+        # routes and give only NetBird-marked transport packets an underlay
+        # default before removing the main-table defaults. Public application
+        # traffic has no fallback when the tunnel is unavailable.
+        - name: preserve-cluster-routes
+          image: netbirdio/netbird:0.85.2@sha256:51e03e12652d24976bdb6655fc5acb9434700d8db109a54d6cdd3c7d7ae217c2
+          command:
+            - sh
+            - -ec
+            - |
+              until ip -4 rule show | grep -q "not from all fwmark 0x1bd00 lookup 7120" &&
+                    ip -6 rule show | grep -q "not from all fwmark 0x1bd00 lookup 7120"; do
+                sleep 0.2
+              done
+              gateway4="$(ip route show default | head -n1 | cut -d' ' -f3)"
+              gateway6="$(ip -6 route show default | head -n1 | cut -d' ' -f3)"
+              test -n "$gateway4"
+              test -n "$gateway6"
+              # NetBird v0.77.1 sets ControlPlaneMark (0x1bd00) on its own
+              # sockets. Its relay needs this route even before a tunnel exists.
+              # Keep table 7121 separate from NetBird's managed table 7120 so
+              # transport survives sidecar routing cleanup and reconnection.
+              ip route replace default via "$gateway4" dev eth0 onlink table 7121
+              ip -6 route replace default via "$gateway6" dev eth0 onlink table 7121
+              ip -4 rule add pref 115 fwmark 0x1bd00 lookup 7121
+              ip -6 rule add pref 115 fwmark 0x1bd00 lookup 7121
+              ip route replace 10.0.188.0/24 via "$gateway4" dev eth0
+              ip route replace 10.42.0.0/16 via "$gateway4" dev eth0
+              ip route replace 10.43.0.0/16 via "$gateway4" dev eth0
+              ip -6 route replace fd42::/56 via "$gateway6" dev eth0
+              ip -6 route replace fd43::/112 via "$gateway6" dev eth0
+              ip route del default
+              ip -6 route del default
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_ADMIN
+            runAsNonRoot: false
+            runAsUser: 0
+          resources:
+            requests:
+              memory: 8Mi
+              cpu: 5m
+            limits:
+              memory: 16Mi
+              cpu: 25m
+        - name: bootstrap-config
+          image: busybox:1.38.0@sha256:60b3536cdae28c42a469bc8291dbedbf721fee7507b4ddb0f6e1b8a79e88e339
+          command:
+            - sh
+            - -ec
+            - |
+              mkdir -p /opt/data/workspace /opt/data/scripts /opt/data/skills
+              mkdir -p /opt/data/.config/ardia
+              mkdir -p /opt/browser-files
+              install -m 0644 /bootstrap-config/config.yaml /opt/data/config.yaml
+              install -m 0644 /bootstrap-config/AGENTS.md /opt/data/workspace/AGENTS.md
+              chown -R 10000:10000 /opt/data
+              chown 10000:10000 /opt/browser-files
+          resources:
+            requests:
+              memory: 16Mi
+              cpu: 25m
+            limits:
+              memory: 32Mi
+              cpu: 50m
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: browser-files
+              mountPath: /opt/browser-files
+            - name: bootstrap-config
+              mountPath: /bootstrap-config
+        - name: prepare-android
+          image: ghcr.io/michaelbrusegard/hermes-android:sha-a7b8ccc06904725eb9ebdd91eac7872763b41d1f@sha256:4765f6d19ec95f4db1fb967cbaf869082792a4fcce416a517354aca3acb05a35
+          command:
+            - sh
+            - -euc
+            - |
+              mkdir -p /opt/android/adb /opt/android/apks /opt/android/companion
+              cp /opt/android-image/apks/AuroraStore-*.apk /opt/android/apks/
+              if [ ! -s /opt/android/adb/adbkey ] || [ ! -s /opt/android/adb/adbkey.pub ]; then
+                HOME=/tmp adb keygen /opt/android/adb/adbkey
+              fi
+              if [ ! -s /opt/android/companion/auth-token ]; then
+                od -An -tx1 -N 32 /dev/urandom | tr -d ' \n' >/opt/android/companion/auth-token
+              fi
+              chown 10000:0 /opt/android/adb/adbkey /opt/android/adb/adbkey.pub
+              chown 10000:0 /opt/android/companion/auth-token
+              chmod 640 /opt/android/adb/adbkey
+              chmod 644 /opt/android/adb/adbkey.pub
+              chmod 640 /opt/android/companion/auth-token
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 25m
+            limits:
+              memory: 128Mi
+              cpu: 100m
+          volumeMounts:
+            - name: android-data
+              mountPath: /opt/android
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+      containers:
+        - name: gateway
+          image: ghcr.io/michaelbrusegard/hermes-agent:main@sha256:c88f83f8a69c4076a7688bea13c62e37db69e7e01adb1dc05b73c1d601f4156d
+          args:
+            - gateway
+            - run
+          ports:
+            - containerPort: 8642
+              name: gateway
+          env:
+            - name: HERMES_HOME
+              value: /opt/data
+            - name: HOME
+              value: /opt/data
+            - name: TZ
+              value: Europe/Oslo
+            - name: LANG
+              value: en_US.UTF-8
+            - name: OPENAI_BASE_URL
+              value: https://ai.asgard.michaelbrusegard.com/v1
+            - name: OPENAI_API_KEY
+              # Required by the SDK; NetBird strips client authorization and
+              # authenticates the request using the pod's tunnel identity.
+              value: netbird
+            - name: BROWSER_VIEW_URL
+              value: https://hermes-browser.manafishrov.com/vnc.html?autoconnect=true&resize=scale&view_only=false&reconnect=true
+            - name: ARDIA_DATA_DIR
+              value: /opt/browser/ardia
+            - name: DO_NOT_TRACK
+              value: "1"
+            # adb loads only *.adbkey files from a folder, so name the key.
+            - name: ADB_VENDOR_KEYS
+              value: /opt/android/adb/adbkey
+            - name: ANDROID_SERIAL
+              value: 127.0.0.1:5555
+            - name: ANDROID_VIEW_URL
+              value: https://hermes-android.manafishrov.com/vnc.html?autoconnect=true&resize=scale&view_only=false&reconnect=true
+            - name: API_SERVER_ENABLED
+              value: "true"
+            - name: API_SERVER_HOST
+              value: 0.0.0.0
+            - name: API_SERVER_PORT
+              value: "8642"
+            - name: API_SERVER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: API_SERVER_KEY
+            # Leafen's messenger speaks Slack's API, so Hermes talks to it as
+            # if it were Slack.
+            - name: SLACK_API_BASE_URL
+              value: https://hub.manafishrov.com/messenger/api/
+            - name: SLACK_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: SLACK_BOT_TOKEN
+            - name: SLACK_APP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: SLACK_APP_TOKEN
+            # Comma-separated messenger user IDs. Everyone else is ignored.
+            - name: SLACK_ALLOWED_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: SLACK_ALLOWED_USERS
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 250m
+            limits:
+              memory: 2Gi
+              cpu: "1"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: gateway
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 18
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: gateway
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: gateway
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: browser-files
+              mountPath: /opt/browser-files
+            - name: browser-profile
+              mountPath: /opt/browser
+            - name: android-data
+              mountPath: /opt/android
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 10000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+        - name: browser
+          image: ghcr.io/michaelbrusegard/hermes-browser:main@sha256:fbfb442d14665dc6ebd06845787edb476d5b648a23ba8fe6d8bdd6c5ce4ab29a
+          env:
+            - name: HOME
+              value: /opt/browser
+            - name: TZ
+              value: Europe/Oslo
+            - name: LANG
+              value: en_US.UTF-8
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 250m
+            limits:
+              memory: 3Gi
+              cpu: "2"
+          startupProbe:
+            exec:
+              command:
+                - test
+                - -S
+                - /opt/browser/ardia/ArdiaControl.sock
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          livenessProbe:
+            exec:
+              command:
+                - test
+                - -S
+                - /opt/browser/ardia/ArdiaControl.sock
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - curl
+                - --fail
+                - --silent
+                - http://127.0.0.1:6080/vnc.html
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: browser-profile
+              mountPath: /opt/browser
+            - name: browser-files
+              mountPath: /opt/browser-files
+            - name: browser-tmp
+              mountPath: /tmp
+            - name: browser-shm
+              mountPath: /dev/shm
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 10000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: Localhost
+              localhostProfile: hermes/chromium.json
+            capabilities:
+              drop:
+                - ALL
+        - name: android
+          image: ghcr.io/michaelbrusegard/hermes-android:sha-a7b8ccc06904725eb9ebdd91eac7872763b41d1f@sha256:4765f6d19ec95f4db1fb967cbaf869082792a4fcce416a517354aca3acb05a35
+          ports:
+            - containerPort: 5555
+              name: android-adb
+          env:
+            - name: ANDROID_TIMEZONE
+              value: Europe/Oslo
+          resources:
+            requests:
+              memory: 3Gi
+              cpu: "1"
+            limits:
+              memory: 8Gi
+          startupProbe:
+            exec:
+              command:
+                - sh
+                - -ec
+                - |
+                  adb connect 127.0.0.1:5555 >/dev/null 2>&1 || true
+                  [ "$(adb -s 127.0.0.1:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -ec
+                - |
+                  adb connect 127.0.0.1:5555 >/dev/null 2>&1 || true
+                  [ "$(adb -s 127.0.0.1:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -ec
+                - |
+                  adb connect 127.0.0.1:5555 >/dev/null 2>&1 || true
+                  [ "$(adb -s 127.0.0.1:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+            periodSeconds: 15
+            timeoutSeconds: 10
+          volumeMounts:
+            - name: android-data
+              mountPath: /opt/android
+          securityContext:
+            # Android runs as a nested container with its own network and
+            # device nodes, which needs every capability the node allows. The
+            # manafishrov-hermes-pods policy in michaelbrusegard/infra pins
+            # this container's image digest, env, mounts and probes.
+            privileged: true
+        - name: android-viewer
+          image: ghcr.io/michaelbrusegard/hermes-browser:main@sha256:fbfb442d14665dc6ebd06845787edb476d5b648a23ba8fe6d8bdd6c5ce4ab29a
+          command:
+            - android-viewer
+          env:
+            - name: ANDROID_VIEW_LISTEN
+              value: 127.0.0.1:6081
+          ports:
+            - containerPort: 6081
+              name: android-novnc
+          resources:
+            requests:
+              memory: 64Mi
+              cpu: 25m
+            limits:
+              memory: 256Mi
+          startupProbe:
+            exec:
+              command:
+                - curl
+                - --fail
+                - --silent
+                - http://127.0.0.1:6081/vnc.html
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command:
+                - curl
+                - --fail
+                - --silent
+                - http://127.0.0.1:6081/vnc.html
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -ec
+                - |
+                  curl --fail --silent http://127.0.0.1:6081/vnc.html >/dev/null
+                  exec 3<>/dev/tcp/127.0.0.1/5900
+                  read -r -t 3 -n 3 banner <&3
+                  [ "$banner" = RFB ]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: android-viewer-tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 10000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+        - name: android-viewer-auth
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+          args:
+            - --provider=oidc
+            - --provider-display-name=Pocket ID
+            - --oidc-issuer-url=https://id.manafishrov.com
+            # Keep the browser authorization URL public, but send discovery,
+            # key, token, and userinfo traffic directly to Pocket ID instead
+            # of out through the tunnel and back.
+            - --skip-oidc-discovery=true
+            - --login-url=https://id.manafishrov.com/authorize
+            - --redeem-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/token
+            - --oidc-jwks-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/.well-known/jwks.json
+            - --profile-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/userinfo
+            - --redirect-url=https://hermes-android.manafishrov.com/oauth2/callback
+            - --http-address=0.0.0.0:4180
+            - --upstream=http://127.0.0.1:6081
+            - --email-domain=*
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            - --skip-provider-button=true
+            - --reverse-proxy=true
+            - --trusted-proxy-ip=10.42.0.0/16
+            - --trusted-proxy-ip=fd42::/56
+            - --proxy-websockets=true
+            - --cookie-name=__Host-hermes_android
+            - --cookie-secure=true
+            - --cookie-httponly=true
+            - --cookie-samesite=lax
+            - --cookie-refresh=1h
+            - --cookie-expire=12h
+            - --whitelist-domain=hermes-android.manafishrov.com
+            - --pass-access-token=false
+            - --pass-user-headers=false
+            - --silence-ping-logging=true
+          env:
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: manafishrov-pocket-id-outputs
+                  key: manafishrov_hermes_pocketid_client_id
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: manafishrov-pocket-id-outputs
+                  key: manafishrov_hermes_pocketid_client_secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: OAUTH2_PROXY_COOKIE_SECRET
+          ports:
+            - containerPort: 4180
+              name: android-viewer
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 25m
+            limits:
+              memory: 128Mi
+              cpu: 250m
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: android-viewer
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: android-viewer
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: android-viewer
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+        - name: browser-viewer-auth
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+          args:
+            - --provider=oidc
+            - --provider-display-name=Pocket ID
+            - --oidc-issuer-url=https://id.manafishrov.com
+            - --skip-oidc-discovery=true
+            - --login-url=https://id.manafishrov.com/authorize
+            - --redeem-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/token
+            - --oidc-jwks-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/.well-known/jwks.json
+            - --profile-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/userinfo
+            - --redirect-url=https://hermes-browser.manafishrov.com/oauth2/callback
+            - --http-address=0.0.0.0:4181
+            - --upstream=http://127.0.0.1:6080
+            - --email-domain=*
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            - --skip-provider-button=true
+            - --reverse-proxy=true
+            - --trusted-proxy-ip=10.42.0.0/16
+            - --trusted-proxy-ip=fd42::/56
+            - --proxy-websockets=true
+            - --cookie-name=__Host-hermes_browser
+            - --cookie-secure=true
+            - --cookie-httponly=true
+            - --cookie-samesite=lax
+            - --cookie-refresh=1h
+            - --cookie-expire=12h
+            - --whitelist-domain=hermes-browser.manafishrov.com
+            - --pass-access-token=false
+            - --pass-user-headers=false
+            - --silence-ping-logging=true
+          env:
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: manafishrov-pocket-id-outputs
+                  key: manafishrov_hermes_pocketid_client_id
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: manafishrov-pocket-id-outputs
+                  key: manafishrov_hermes_pocketid_client_secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: OAUTH2_PROXY_COOKIE_SECRET
+          ports:
+            - containerPort: 4181
+              name: browser-viewer
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 25m
+            limits:
+              memory: 128Mi
+              cpu: 250m
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: browser-viewer
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: browser-viewer
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: browser-viewer
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: bootstrap-config
+          configMap:
+            name: hermes-bootstrap
+        - name: tmp
+          emptyDir: {}
+        - name: browser-tmp
+          emptyDir: {}
+        - name: android-viewer-tmp
+          emptyDir: {}
+        - name: browser-shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+        - name: android-data
+          persistentVolumeClaim:
+            claimName: hermes-android-data
+        - name: browser-profile
+          persistentVolumeClaim:
+            claimName: hermes-browser-profile
+        - name: browser-files
+          persistentVolumeClaim:
+            claimName: hermes-browser-files
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi
+        storageClassName: nvme-ha

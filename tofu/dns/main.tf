@@ -117,6 +117,16 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
+    hermes_android = {
+      name    = "hermes-android"
+      type    = "CNAME"
+      content = "router.asgard.michaelbrusegard.com"
+    }
+    hermes_browser = {
+      name    = "hermes-browser"
+      type    = "CNAME"
+      content = "router.asgard.michaelbrusegard.com"
+    }
     status = {
       name    = "status"
       type    = "CNAME"

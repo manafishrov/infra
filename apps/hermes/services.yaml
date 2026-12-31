@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-internal
+  namespace: manafishrov-hermes
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: hermes
+  ports:
+    - name: gateway
+      port: 8642
+      targetPort: gateway
+---
+# Unready addresses stay published so each screen remains reachable while the
+# other one, or the agent, is still starting.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes
+  namespace: manafishrov-hermes
+spec:
+  publishNotReadyAddresses: true
+  selector:
+    app: hermes
+  ports:
+    - name: gateway
+      port: 8642
+      targetPort: gateway
+    - name: android-viewer
+      port: 4180
+      targetPort: android-viewer
+    - name: browser-viewer
+      port: 4181
+      targetPort: browser-viewer
