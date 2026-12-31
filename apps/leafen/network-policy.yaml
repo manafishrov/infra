@@ -46,16 +46,12 @@ spec:
         - ports:
             - port: "1411"
               protocol: TCP
-    # The Mail app reads and sends through Stalwart.
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: manafishrov-stalwart
-            k8s:app: stalwart
+    # Invitations and notifications, sent with Leafen's own SMTP2GO login.
+    - toFQDNs:
+        - matchName: mail-eu.smtp2go.com
       toPorts:
         - ports:
             - port: "465"
-              protocol: TCP
-            - port: "993"
               protocol: TCP
     # Notion import and link previews.
     - toEntities:

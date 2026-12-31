@@ -56,16 +56,6 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: manafishrov-leafen
-            k8s:app: leafen
-      toPorts:
-        - ports:
-            - port: "465"
-              protocol: TCP
-            - port: "993"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
       toPorts:
         - ports:
