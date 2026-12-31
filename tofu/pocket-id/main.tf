@@ -69,3 +69,16 @@ resource "pocketid_client" "leafen" {
     pocketid_group.management.id,
   ])
 }
+
+# Whoever can open these screens can use every account the agent is signed in
+# to, so only administrators may.
+resource "pocketid_client" "hermes" {
+  name = "Hermes"
+  callback_urls = [
+    "https://hermes-android.manafishrov.com/oauth2/callback",
+    "https://hermes-browser.manafishrov.com/oauth2/callback",
+  ]
+  launch_url          = "https://hermes-browser.manafishrov.com"
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.admin.id]
+}

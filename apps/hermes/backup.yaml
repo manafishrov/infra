@@ -1,0 +1,47 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: hermes-data-backup
+  namespace: manafishrov-hermes
+spec:
+  sourcePVC: data-hermes-0
+  trigger:
+    schedule: "10 4 * * *"
+  restic:
+    repository: freddo-restic-hermes-pvc
+    pruneIntervalDays: 36500
+    retain:
+      within: 100y
+    moverSecurityContext:
+      runAsUser: 10000
+      runAsGroup: 10000
+      fsGroup: 10000
+      fsGroupChangePolicy: OnRootMismatch
+    copyMethod: Snapshot
+    volumeSnapshotClassName: mayastor-snapshot
+    cacheStorageClassName: openebs-single-replica
+    cacheCapacity: 1Gi
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: hermes-browser-profile-backup
+  namespace: manafishrov-hermes
+spec:
+  sourcePVC: hermes-browser-profile
+  trigger:
+    schedule: "25 4 * * *"
+  restic:
+    repository: freddo-restic-hermes-browser-pvc
+    pruneIntervalDays: 36500
+    retain:
+      within: 100y
+    moverSecurityContext:
+      runAsUser: 10000
+      runAsGroup: 10000
+      fsGroup: 10000
+      fsGroupChangePolicy: OnRootMismatch
+    copyMethod: Snapshot
+    volumeSnapshotClassName: mayastor-snapshot
+    cacheStorageClassName: openebs-single-replica
+    cacheCapacity: 1Gi
