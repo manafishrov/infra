@@ -9,8 +9,24 @@
 	}
 }
 
+(icons) {
+	@icon path /apple-touch-icon.png /favicon-32.png /favicon.ico /icon-192.png /icon-512.png /icon-96.png /icon-maskable-192.png /icon-maskable-384.png /icon-maskable-512.png
+	handle @icon {
+		header Cache-Control "public, max-age=86400"
+		file_server {
+			root /srv/icons
+		}
+	}
+}
+
 :8081 {
 	respond /healthz 200
+}
+
+# Leafen has no setting for its icon, so the hub's route sends these files here.
+:8082 {
+	import icons
+	respond 404
 }
 
 :8080 {
@@ -19,6 +35,8 @@
 	# In a route, directives run in the order written. Keep the login page
 	# first: the redirects below give away the published address.
 	route {
+		import icons
+
 		# login.html makes the cookie from the password. An unset token must
 		# never match a missing cookie.
 		@locked not expression `{env.BETA_SITE_TOKEN} != "" && {http.request.cookie.beta_site} == {env.BETA_SITE_TOKEN}`
@@ -111,7 +129,7 @@
 		@old expression `{page} != "none"`
 		redir @old /pages/site/{$BETA_SITE_SLUG}?page={page} 302
 
-		@site path /pages/site/{$BETA_SITE_SLUG} /site/{$BETA_SITE_SLUG} /api/leafen/v1/* /assets/* /fonts/* /favicon.ico /apple-touch-icon.png /manifest.webmanifest
+		@site path /pages/site/{$BETA_SITE_SLUG} /site/{$BETA_SITE_SLUG} /api/leafen/v1/* /assets/* /fonts/* /manifest.webmanifest
 		handle @site {
 			reverse_proxy leafen:80 {
 				header_up Cookie "beta_site=[^;]*(; )?" ""

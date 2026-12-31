@@ -12,3 +12,15 @@ configMapGenerator:
     files:
       - Caddyfile
       - login.html
+  - name: beta-site-icons
+    namespace: manafishrov-leafen
+    files:
+      - icons/apple-touch-icon.png
+      - icons/favicon-32.png
+      - icons/favicon.ico
+      - icons/icon-192.png
+      - icons/icon-512.png
+      - icons/icon-96.png
+      - icons/icon-maskable-192.png
+      - icons/icon-maskable-384.png
+      - icons/icon-maskable-512.png

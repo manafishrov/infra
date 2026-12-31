@@ -11,6 +11,42 @@ spec:
   hostnames:
     - hub.manafishrov.com
   rules:
+    # Manafish icons in place of Leafen's. A rule takes at most eight matches.
+    - matches:
+        - path:
+            type: Exact
+            value: /apple-touch-icon.png
+        - path:
+            type: Exact
+            value: /favicon-32.png
+        - path:
+            type: Exact
+            value: /favicon.ico
+        - path:
+            type: Exact
+            value: /icon-192.png
+        - path:
+            type: Exact
+            value: /icon-512.png
+        - path:
+            type: Exact
+            value: /icon-96.png
+        - path:
+            type: Exact
+            value: /icon-maskable-192.png
+        - path:
+            type: Exact
+            value: /icon-maskable-384.png
+      backendRefs:
+        - name: beta-site
+          port: 8082
+    - matches:
+        - path:
+            type: Exact
+            value: /icon-maskable-512.png
+      backendRefs:
+        - name: beta-site
+          port: 8082
     - backendRefs:
         - name: leafen
           port: 80
