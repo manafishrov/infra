@@ -1,0 +1,3 @@
+# Flux leaves images out of what it applies. These are served by the beta
+# site's Caddy.
+!/apps/beta-site/icons/*.png
