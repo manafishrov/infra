@@ -59,8 +59,6 @@ data:
         gateway_restart_notification: false
 
     agent:
-      disabled_toolsets:
-        - browser
       reasoning_effort: high
 
     web:

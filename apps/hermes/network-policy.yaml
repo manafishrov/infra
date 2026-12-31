@@ -1,7 +1,7 @@
-# The agent acts on whatever it reads online, so all it reaches in the
-# rest of the cluster is Leafen, sign-in and the search engine. Its own internet traffic
-# travels inside the NetBird tunnel, where NetBird's policies apply; the rules
-# here cover what leaves the pod outside it.
+# The agent acts on whatever it reads online, so all it reaches in the rest of
+# the cluster is Leafen, sign-in and the search engine. Its own internet
+# traffic travels inside the NetBird tunnel, where NetBird's policies apply;
+# the rules here cover what leaves the pod outside it.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
