@@ -91,8 +91,8 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
-    files = {
-      name    = "files"
+    drive = {
+      name    = "drive"
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }

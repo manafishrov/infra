@@ -69,12 +69,12 @@ locals {
       name      = "OpenCloud"
       client_id = "OpenCloudWeb"
       callback_urls = [
-        "https://files.manafishrov.com/",
-        "https://files.manafishrov.com/oidc-callback.html",
-        "https://files.manafishrov.com/oidc-silent-redirect.html",
+        "https://drive.manafishrov.com/",
+        "https://drive.manafishrov.com/oidc-callback.html",
+        "https://drive.manafishrov.com/oidc-silent-redirect.html",
       ]
-      logout_callback_urls = ["https://files.manafishrov.com"]
-      launch_url           = "https://files.manafishrov.com"
+      logout_callback_urls = ["https://drive.manafishrov.com"]
+      launch_url           = "https://drive.manafishrov.com"
     }
     desktop = {
       name                 = "OpenCloud Desktop"

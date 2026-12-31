@@ -39,7 +39,7 @@ spec:
               exec opencloud server
           env:
             - name: OC_URL
-              value: https://files.manafishrov.com
+              value: https://drive.manafishrov.com
             - name: OC_INSECURE
               value: "false"
             - name: OC_LOG_LEVEL

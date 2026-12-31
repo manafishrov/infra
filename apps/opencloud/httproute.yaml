@@ -9,7 +9,7 @@ spec:
       namespace: gateway
       sectionName: https
   hostnames:
-    - files.manafishrov.com
+    - drive.manafishrov.com
   rules:
     - backendRefs:
         - name: opencloud
