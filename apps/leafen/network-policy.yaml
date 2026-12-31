@@ -19,6 +19,10 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app: beta-site
+        # The Gateway hands Hermes's requests on as Hermes's own.
+        - matchLabels:
+            k8s:app: hermes
+            k8s:io.kubernetes.pod.namespace: manafishrov-hermes
       toPorts:
         - ports:
             - port: "8090"
