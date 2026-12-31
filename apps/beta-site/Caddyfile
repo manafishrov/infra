@@ -1,0 +1,115 @@
+# The beta testers' guides: one page in Leafen, published under a random
+# address that only this proxy knows. Leafen can put neither a password nor a
+# domain of its own on a published page, so both live here.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:8081 {
+	respond /healthz 200
+}
+
+:8080 {
+	header X-Robots-Tag "noindex, nofollow"
+
+	# In a route, directives run in the order written. Keep basic_auth first:
+	# the redirects below give away the published address.
+	route {
+		basic_auth {
+			beta {$BETA_SITE_PASSWORD_HASH}
+		}
+
+		@trailing path_regexp trailing ^(/.+)/$
+		redir @trailing {re.trailing.1} 302
+
+		# Addresses of the old Super.so site, which the Manafish app and
+		# people's bookmarks still use. The IDs are Leafen pages.
+		map {path} {page} {
+			default none
+			/3d-models fb9ecd39-35bb-4dcc-a70b-69184f985970
+			/additional-tutorials 017a48fe-798a-40ff-85b8-d367bbe3f098
+			/additional-tutorials/how-to-connect-imu-for-new-software b404b128-9be7-4b45-9ad6-5235e85a9250
+			/assembly-guide a9986527-4e8c-44b4-8317-a3f22ac9cd6f
+			/contact-us 99c236ae-b654-4fb1-bc98-de80c27a9484
+			/debug-tree 24d13433-960f-4e74-bf85-e5f8468300dc
+			/debug-tree/a-sensor-reading-is-wrong 24d13433-960f-4e74-bf85-e5f8468300dc
+			/debug-tree/auto-stabilization-does-not-work b9a1ce68-2ccd-4ca4-a929-cc52c3713d3a
+			/debug-tree/auto-stabilization-does-not-work/it-is-impossible-to-enable-button-does-not-turn-blue e62ecd67-2135-4597-bbc2-8391dd8a5ca7
+			/debug-tree/auto-stabilization-does-not-work/it-is-impossible-to-enable-button-does-not-turn-blue/imu-is-connected 744120bd-9523-4867-83c6-08476d7512eb
+			/debug-tree/auto-stabilization-does-not-work/it-is-impossible-to-enable-button-does-not-turn-blue/imu-is-not-connected b0d9b762-058f-4edd-8e49-239dd3659d4c
+			/debug-tree/auto-stabilization-does-not-work/manafish-starts-moving-like-crazy e4a5ac23-831e-4b0d-944e-18df525a23b9
+			/debug-tree/auto-stabilization-does-not-work/manafish-stops-responding-to-my-input-and-just-stays-in-one-orientation 09e4e25f-43c8-4cfb-80a3-72a533c1f110
+			/debug-tree/auto-stabilization-does-not-work/manafish-tries-to-stabilize-but-it-does-not-work-well-oscillationsslow-correction 5fe5da21-0348-4404-bb75-f345edefc3eb
+			/debug-tree/camera-visibility dc835129-d439-4e5e-80dd-59f22efd2c52
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera 18267b74-dc64-4bd7-b751-4e38e8ea420d
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running 9fac3f4c-77c6-422c-9666-56de82a28826
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-off-raspberry-pi-does-not-get-required-power c1dbb94a-15dd-4bd0-9a9e-afa3cc441d0a
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power 2ba0e276-3969-4d24-baae-01943661bcbc
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power/the-manafish-ethernet-connection-is-being-detected 95bab267-d039-4fbd-b92a-1c0ee171ec39
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power/the-manafish-ethernet-connection-is-not-being-detected 3bc03fcb-bd20-4ded-863f-e2b27bb47d8d
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power/the-manafish-ethernet-connection-is-not-being-detected/act-led-flashes-in-a-regular-pattern-ex-3-flashes-in-a-row-w-pauses-between 4ae6be2e-4d73-4d26-a27b-eccf5248f856
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power/the-manafish-ethernet-connection-is-not-being-detected/act-led-flashes-in-a-seemingly-random-pattern eb8e4aef-a230-4943-aa4c-89b7c274c5da
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-not-running/pwr-led-is-mostly-on-raspberry-pi-gets-required-power/the-manafish-ethernet-connection-is-not-being-detected/act-led-is-constantly-off eaab8a84-6091-459c-90a7-8dabd5a12d3f
+			/debug-tree/camera-visibility/camera-does-not-connect-stuck-at-connecting-to-manafish-rov-camera/firmware-is-running 8c51d7cd-86e5-4f60-9aff-d195c691d859
+			/debug-tree/camera-visibility/camera-is-blurry 25767a4a-2895-4d9c-ac44-51b0abe1c4f0
+			/debug-tree/camera-visibility/fog-on-the-el-house-front-window ce376d98-c4c9-42fa-9530-2f885c19e871
+			/debug-tree/camera-visibility/generally-poor-visibility 24d13433-960f-4e74-bf85-e5f8468300dc
+			/debug-tree/depth-hold-does-not-work 0c8636f7-6496-45a7-a8ba-c1d4b55c3539
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-does-not-work 615120b1-bc06-46b6-8a54-1a039dc67610
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-works 013f9e18-a2d6-4f87-abb0-5fc9d030da45
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-works/manafish-moves-away-from-desired-depth-goes-straight-up-or-straight-down 1303fac6-57d4-4474-857b-ea02e1719193
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-works/manafish-starts-to-shake-oscillate 5e551c5a-67d0-4721-994b-49b212a3d624
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-works/manafish-stays-at-right-depth-but-moves-forwards-sideways db678c22-2c23-47ad-8030-a2d31ba43dca
+			/debug-tree/depth-hold-does-not-work/pressure-sensor-works/manafish-stops-responding-to-heave-input 520b567d-1974-4634-b9b2-c0f3705c7c0f
+			/debug-tree/manafish-does-not-move-as-intended-is-impossible-to-control 46a232fa-9e8f-4ae5-883c-260214f45e9f
+			/debug-tree/manafish-does-not-move-as-intended-is-impossible-to-control/all-thrusters-stand-still-when-i-give-zero-input 697cb4cf-9051-47e0-b136-069f6eb9570e
+			/debug-tree/manafish-does-not-move-as-intended-is-impossible-to-control/one-or-multiple-thrusters-spin-even-though-i-give-zero-input f10d5dda-1335-4ee7-b9a3-ae1ae3d34ddf
+			/debug-tree/manafish-pc-application d2951354-97f6-47b8-8b36-eb5fd264a6b9
+			/debug-tree/manafish-pc-application/app-wont-run-open a926db80-d3eb-45f3-9032-f28c73a0f55a
+			/debug-tree/manafish-pc-application/other 7743866e-a4c2-44de-a0cd-40ef07d1e723
+			/debug-tree/manafish-wont-turn-on 8cf4d786-a51c-4e09-8dd1-8545754faa3a
+			/debug-tree/motors-propellers c2bda39e-3134-469c-b7f6-0d9a5e7a3d32
+			/debug-tree/motors-propellers/all-motors c3f91368-3f47-4646-b4e7-5f0b379997b0
+			/debug-tree/motors-propellers/all-motors-on-one-esc 0bcbc12e-67df-4c51-a056-b53a7b2017c6
+			/debug-tree/motors-propellers/all-motors-work-when-testing-in-settings-but-dont-work-when-i-try-to-use-manafish b7b831e0-4d2f-4443-ad90-4ede3cc40c50
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected 29443fcb-070e-436c-99af-682d3537543c
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected/motors-rapidly-switch-on-and-off-they-stutter 28677f12-f9c9-4401-9e11-7a9e83190625
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected/motors-work-fine-when-testing-initially-but-they-shut-off-and-stop-spinning 1055ab0e-6477-4a21-a7ac-2d3f70e16199
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected/none-of-the-motors-spin-at-all 52dc92b5-09f5-4b5d-a648-699114889c22
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected/none-of-the-motors-spin-at-all/the-voltage-is-in-the-expected-range 1efb6060-7dc9-4bc1-b0b5-a738b7f10c7e
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-and-top-left-corner-says-connected/none-of-the-motors-spin-at-all/the-voltage-is-lower-than-expected-range-or-0 6a985435-3014-4f7d-b823-7f7d2c455bf4
+			/debug-tree/motors-propellers/all-motors/camera-feed-visible-but-top-left-corner-says-disconnected e36caa13-a4b1-4c08-b73c-b7becc82fadc
+			/debug-tree/motors-propellers/all-motors/no-camera-feed-just-unable-to-connect-to-rov-camera bcbb38a7-af7f-4773-bcb2-8e5c0ff03e15
+			/debug-tree/motors-propellers/one-or-a-few-motors 5f4320aa-8a16-428d-a531-94ebd25f6a4c
+			/debug-tree/motors-propellers/one-or-a-few-motors/standing-completely-still-nothing-is-happening bede522e-6786-414d-ac30-a0f512bea4bf
+			/debug-tree/motors-propellers/one-or-a-few-motors/standing-completely-still-nothing-is-happening/after-swapping-cables-different-motors-dont-work 4475b3bb-d2d5-4d29-89c8-7e42f687ecca
+			/debug-tree/motors-propellers/one-or-a-few-motors/standing-completely-still-nothing-is-happening/after-swapping-cables-the-same-motors-dont-work e19225c5-39f3-4f09-9ad1-3b8955349b00
+			/debug-tree/motors-propellers/one-or-a-few-motors/twitching-making-sounds 772e1bab-a01d-4786-8106-7936c375c66b
+			/debug-tree/motors-propellers/one-or-a-few-motors/unreliable-motor-works-fine-some-times-but-sometimes-it-stops-working 2b4f0033-411e-409c-ab79-b49ea612b165
+			/discord 03a8d485-b7f1-4a8b-8ac7-8210fa9742b8
+			/esc-firmware ec0b42a4-a7e2-4380-841e-a2e454a03ff9
+			/esc-firmware/how-to-flash-escs-manually-and-make-custom-startup-melody 7c241071-1bd7-40c8-891d-91b9d1c35e21
+			/known-issues 034ea05b-c7b2-4018-ad37-4ed6bfecb7d7
+			/known-issues/15hz-oscillations 5000914b-1379-4dec-9553-5d6406932d31
+			/known-issues/motorized-attachments-dont-work a475e8e1-ebd8-4949-b558-b94aff378537
+			/known-issues/xbox-controllers-dont-work 9b0f7c6f-c406-44e8-99c4-169fc87d2406
+			/software 196d6a15-384f-4567-8886-3d432f052cde
+		}
+		@old expression `{page} != "none"`
+		redir @old /pages/site/{$BETA_SITE_SLUG}?page={page} 302
+
+		@site path /pages/site/{$BETA_SITE_SLUG} /site/{$BETA_SITE_SLUG} /api/leafen/v1/* /assets/* /fonts/* /favicon.ico /apple-touch-icon.png /manifest.webmanifest
+		handle @site {
+			reverse_proxy leafen:80 {
+				header_up -Authorization
+			}
+		}
+		handle {
+			redir * /pages/site/{$BETA_SITE_SLUG} 302
+		}
+	}
+}

@@ -16,6 +16,13 @@ spec:
         - ports:
             - port: "8090"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app: beta-site
+      toPorts:
+        - ports:
+            - port: "8090"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
