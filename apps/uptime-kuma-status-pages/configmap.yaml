@@ -35,6 +35,7 @@ data:
             {"name": "Manafish Collabora"},
             {"name": "Manafish Nextcloud Talk HPB"},
             {"name": "Manafish Nextcloud Whiteboard"},
+            {"name": "Manafish Hub"},
             {"name": "Manafish Pocket ID"},
             {"name": "Manafish Vaultwarden"},
             {"name": "Manafish Mail"}

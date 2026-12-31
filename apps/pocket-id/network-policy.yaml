@@ -35,6 +35,9 @@ spec:
         - matchLabels:
             k8s:app: nextcloud
             k8s:io.kubernetes.pod.namespace: manafishrov-nextcloud
+        - matchLabels:
+            k8s:app: leafen
+            k8s:io.kubernetes.pod.namespace: manafishrov-leafen
       toPorts:
         - ports:
             - port: "1411"

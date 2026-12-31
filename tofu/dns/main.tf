@@ -91,8 +91,8 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
-    leafen = {
-      name    = "leafen"
+    hub = {
+      name    = "hub"
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }

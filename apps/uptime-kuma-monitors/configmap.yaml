@@ -70,6 +70,16 @@ data:
         "active": true
       },
       {
+        "name": "Manafish Hub",
+        "type": "http",
+        "parent_name": "manafish[0]",
+        "url": "https://hub.manafishrov.com/api/leafen/v1/health",
+        "interval": 60,
+        "max_retries": 3,
+        "retry_interval": 30,
+        "active": true
+      },
+      {
         "name": "Manafish Pocket ID",
         "type": "http",
         "parent_name": "manafish[0]",

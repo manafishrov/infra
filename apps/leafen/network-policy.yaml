@@ -37,6 +37,15 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # Pocket ID login: the Gateway hands these straight to its backend port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: manafishrov-pocket-id
+            k8s:app: pocket-id
+      toPorts:
+        - ports:
+            - port: "1411"
+              protocol: TCP
     # The Mail app reads and sends through Stalwart.
     - toEndpoints:
         - matchLabels:

@@ -1,0 +1,25 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: leafen-data-backup
+  namespace: manafishrov-leafen
+spec:
+  # Leafen keeps its database and every file on this one volume, so a snapshot
+  # of it is a complete copy.
+  sourcePVC: data-leafen-0
+  trigger:
+    schedule: "20 4 * * *"
+  restic:
+    repository: freddo-restic-leafen-pvc
+    pruneIntervalDays: 36500
+    retain:
+      within: 100y
+    moverSecurityContext:
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+      fsGroupChangePolicy: OnRootMismatch
+    copyMethod: Snapshot
+    volumeSnapshotClassName: mayastor-snapshot
+    cacheStorageClassName: openebs-single-replica
+    cacheCapacity: 5Gi

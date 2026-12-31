@@ -9,7 +9,7 @@ spec:
       namespace: gateway
       sectionName: https
   hostnames:
-    - leafen.manafishrov.com
+    - hub.manafishrov.com
   rules:
     - backendRefs:
         - name: leafen
