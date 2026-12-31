@@ -5,9 +5,10 @@ resources:
   - service.yaml
   - network-policy.yaml
   - httproute.yaml
-# The generated name changes with the file, which restarts the Deployment.
+# The generated name changes with the files, which restarts the Deployment.
 configMapGenerator:
   - name: beta-site
     namespace: manafishrov-leafen
     files:
       - Caddyfile
+      - login.html
