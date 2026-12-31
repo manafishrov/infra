@@ -31,9 +31,11 @@ consumer cluster repo, not here.
     `manafishrov_vaultwarden_pocketid_client_id`,
     `manafishrov_vaultwarden_pocketid_client_secret`,
     `manafishrov_nextcloud_pocketid_client_id`,
-    `manafishrov_nextcloud_pocketid_client_secret` into Secret
+    `manafishrov_nextcloud_pocketid_client_secret`,
+    `manafishrov_leafen_pocketid_client_id`,
+    `manafishrov_leafen_pocketid_client_secret` into Secret
     `manafishrov-pocket-id-outputs` (consumed by `apps/vaultwarden/`,
-    `apps/nextcloud/`).
+    `apps/nextcloud/`; Leafen's are entered in its admin page).
   - `postgres` — application roles + databases on the
     shared cluster Postgres at `postgres.postgres.svc.cluster.local`.
     Reads `pg_admin_user`, `pg_admin_password`,
