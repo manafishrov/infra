@@ -46,7 +46,7 @@ locals {
     beta = {
       name    = "beta"
       type    = "CNAME"
-      content = "cname.super.so"
+      content = "router.asgard.michaelbrusegard.com"
     }
 
     join = {
