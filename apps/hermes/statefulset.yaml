@@ -115,7 +115,6 @@ spec:
               mkdir -p /opt/data/.config/ardia
               mkdir -p /opt/browser-files
               install -m 0644 /bootstrap-config/config.yaml /opt/data/config.yaml
-              install -m 0644 /bootstrap-config/AGENTS.md /opt/data/workspace/AGENTS.md
               chown -R 10000:10000 /opt/data
               chown 10000:10000 /opt/browser-files
               # Ardia opens no control socket below a folder where the group
@@ -197,6 +196,8 @@ spec:
               # Required by the SDK; NetBird strips client authorization and
               # authenticates the request using the pod's tunnel identity.
               value: netbird
+            - name: SEARXNG_URL
+              value: http://searxng.searxng.svc.cluster.local:8080
             - name: BROWSER_VIEW_URL
               value: https://hermes-browser.manafishrov.com/vnc.html?autoconnect=true&resize=scale&view_only=false&reconnect=true
             - name: ARDIA_DATA_DIR
@@ -221,6 +222,12 @@ spec:
                 secretKeyRef:
                   name: hermes-env
                   key: API_SERVER_KEY
+            # Hermes's own Leafen account, for its pages, messenger and drive.
+            - name: LEAFEN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-env
+                  key: LEAFEN_API_KEY
             # Leafen's messenger speaks Slack's API, so Hermes talks to it as
             # if it were Slack.
             - name: SLACK_API_BASE_URL
