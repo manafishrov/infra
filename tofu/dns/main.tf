@@ -96,6 +96,12 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
+    # Proves the domain to Leafen, so Pocket ID users on it get an account.
+    leafen_domain = {
+      name    = "_leafen-challenge"
+      type    = "TXT"
+      content = "leafen-domain-verification=ldv_eTSQSh0zutofrUUtAO37gvbqGLSRsI8_"
+    }
     office = {
       name    = "office"
       type    = "CNAME"
