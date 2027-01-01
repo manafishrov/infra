@@ -24,3 +24,28 @@ spec:
     - name: http
       port: 80
       targetPort: http
+---
+# The Gateway carries no UDP, so calls have an address of their own. The router
+# forwards UDP 7882 to it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: leafen-calls
+  namespace: manafishrov-leafen
+  annotations:
+    lbipam.cilium.io/ips: 10.0.188.15,fd7a:115c:a1e0:188::15
+spec:
+  type: LoadBalancer
+  ipFamilyPolicy: PreferDualStack
+  ipFamilies:
+    - IPv4
+    - IPv6
+  # Calls pick a path by the caller's real address.
+  externalTrafficPolicy: Local
+  selector:
+    app: leafen
+  ports:
+    - name: calls
+      port: 7882
+      protocol: UDP
+      targetPort: calls

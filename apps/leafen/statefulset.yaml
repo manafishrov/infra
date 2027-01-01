@@ -25,17 +25,28 @@ spec:
           type: RuntimeDefault
       containers:
         - name: leafen
-          image: ghcr.io/leafen-org/leafen:1.0.1@sha256:b1f9a51f5364c6a8fe4efd10a866ec4bd0b1ca40877d4f265760f94696821be1
+          image: ghcr.io/leafen-org/leafen:1.0.2@sha256:125db7336cc4f1201cac66188a996106628a49ceeec7c4a59f63dd133ef8b3a2
           env:
             - name: LEAFEN_PUBLIC_URL
               value: https://hub.manafishrov.com
             - name: LEAFEN_SERVICES
               value: pages,messenger,drive,office
+            # Calls go straight over UDP, through the leafen-calls Service and
+            # the router. Browsers are told this same port number.
+            - name: LEAFEN_CALLS_UDP_PORT
+              value: "7882"
+            # The cluster has to resolve this name publicly, since browsers
+            # outside are told the address it gives.
+            - name: LEAFEN_CALLS_PUBLIC_ADDRESS
+              value: calls.manafishrov.com
             - name: TZ
               value: Europe/Oslo
           ports:
             - name: http
               containerPort: 8090
+            - name: calls
+              containerPort: 7882
+              protocol: UDP
           resources:
             requests:
               cpu: 100m
