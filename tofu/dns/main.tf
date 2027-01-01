@@ -96,6 +96,12 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
+    # Where browsers send the sound and video of Leafen's calls.
+    calls = {
+      name    = "calls"
+      type    = "CNAME"
+      content = "router.asgard.michaelbrusegard.com"
+    }
     # Proves the domain to Leafen, so Pocket ID users on it get an account.
     leafen_domain = {
       name    = "_leafen-challenge"

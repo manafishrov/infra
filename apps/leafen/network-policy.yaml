@@ -27,6 +27,13 @@ spec:
         - ports:
             - port: "8090"
               protocol: TCP
+    # Sound and video of calls, from anywhere.
+    - fromEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "7882"
+              protocol: UDP
   egress:
     - toEndpoints:
         - matchLabels:
