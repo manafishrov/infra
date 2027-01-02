@@ -1,7 +1,7 @@
 # The agent acts on whatever it reads online, so all it reaches in the rest of
-# the cluster is Leafen, sign-in and the search engine. Its own internet
-# traffic travels inside the NetBird tunnel, where NetBird's policies apply;
-# the rules here cover what leaves the pod outside it.
+# the cluster is Leafen, the vault, sign-in and the search engine. Its own
+# internet traffic travels inside the NetBird tunnel, where NetBird's policies
+# apply; the rules here cover what leaves the pod outside it.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -59,6 +59,15 @@ spec:
       toPorts:
         - ports:
             - port: "8090"
+              protocol: TCP
+    # The vault, in the same way.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: manafishrov-vaultwarden
+            k8s:app: vaultwarden
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     # SearXNG runs on the node's own network, so it is reached through the node
     # IPs instead of a pod endpoint. Nothing else on the nodes uses this port.

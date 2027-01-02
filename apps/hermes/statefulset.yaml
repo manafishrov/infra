@@ -228,6 +228,14 @@ spec:
                 secretKeyRef:
                   name: hermes-env
                   key: LEAFEN_API_KEY
+            # `bw` signs in to the vault with these by itself. They are files,
+            # as Hermes may keep secrets in its environment from commands.
+            - name: BW_SERVER
+              value: https://vault.manafishrov.com
+            - name: BW_CREDENTIALS_DIR
+              value: /run/secrets/vault
+            - name: BITWARDENCLI_APPDATA_DIR
+              value: /opt/data/bitwarden
             # Leafen's messenger speaks Slack's API, so Hermes talks to it as
             # if it were Slack.
             - name: SLACK_API_BASE_URL
@@ -280,6 +288,9 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: vault
+              mountPath: /run/secrets/vault
+              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 10000
@@ -646,6 +657,16 @@ spec:
         - name: bootstrap-config
           configMap:
             name: hermes-bootstrap
+        - name: vault
+          secret:
+            secretName: hermes-env
+            items:
+              - key: VAULT_CLIENT_ID
+                path: client-id
+              - key: VAULT_CLIENT_SECRET
+                path: client-secret
+              - key: VAULT_MASTER_PASSWORD
+                path: master-password
         - name: tmp
           emptyDir: {}
         - name: browser-tmp
