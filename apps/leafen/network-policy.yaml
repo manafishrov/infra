@@ -19,6 +19,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app: beta-site
+        # Reads the videos for the Footage app, and hands it what it finds.
+        - matchLabels:
+            app: footage
         # The Gateway hands Hermes's requests on as Hermes's own.
         - matchLabels:
             k8s:app: hermes
@@ -63,6 +66,14 @@ spec:
       toPorts:
         - ports:
             - port: "1411"
+              protocol: TCP
+    # The Footage app has its service read a search.
+    - toEndpoints:
+        - matchLabels:
+            app: footage
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     # Invitations and notifications, sent with Leafen's own SMTP2GO login.
     - toFQDNs:
