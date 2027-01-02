@@ -36,3 +36,19 @@ spec:
     requests:
       storage: 24Gi
   storageClassName: nvme-ha
+---
+# Clips and exports while a video is made. /tmp sits in the node's memory and
+# is too small for them. What is worth keeping goes to Leafen's drive, so this
+# has no backup.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-work
+  namespace: manafishrov-hermes
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: openebs-single-replica

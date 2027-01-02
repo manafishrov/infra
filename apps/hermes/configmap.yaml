@@ -76,6 +76,8 @@ data:
 
     web:
       backend: searxng
+      # Reads pages without a key. It only ever gets the address.
+      extract_backend: parallel
 
     approvals:
       mode: off
@@ -178,6 +180,21 @@ data:
         url: https://hub.manafishrov.com/api/leafen/mcp
         headers:
           Authorization: Bearer ${LEAFEN_API_KEY}
+      # A video editor without a window; the ui_ tools need one.
+      filmcraft:
+        command: filmcraft-cli
+        args:
+          - mcp
+        tools:
+          exclude:
+            - ui_click
+            - ui_control
+            - ui_drag
+            - ui_elements
+            - ui_inspect
+            - ui_key
+            - ui_screenshot
+            - ui_type
       mobile:
         command: mobile-mcp
         env:
