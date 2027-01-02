@@ -1,0 +1,63 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: footage
+  namespace: manafishrov-leafen
+spec:
+  endpointSelector:
+    matchLabels:
+      app: footage
+  ingress:
+    # The app in Leafen asks it to read a search.
+    - fromEndpoints:
+        - matchLabels:
+            app: leafen
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            app: leafen
+      toPorts:
+        - ports:
+            - port: "8090"
+              protocol: TCP
+    # The AI proxy, which describes the stills.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cliproxy
+            k8s:app: cliproxy
+      toPorts:
+        - ports:
+            - port: "8317"
+              protocol: TCP
+    # Speech and search models, on the first start.
+    - toFQDNs:
+        - matchName: huggingface.co
+        - matchPattern: "*.huggingface.co"
+        - matchPattern: "*.hf.co"
+        - matchPattern: "*.*.hf.co"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

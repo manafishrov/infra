@@ -1,0 +1,107 @@
+# The service behind the Footage app in Leafen. It only reads the shared drive,
+# keeps no data of its own, and runs once: two would work on the same videos.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: footage
+  namespace: manafishrov-leafen
+  annotations:
+    secret.reloader.stakater.com/reload: footage
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: footage
+  template:
+    metadata:
+      labels:
+        app: footage
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: footage
+          image: ghcr.io/manafishrov/footage:main@sha256:a371fbe78bf362ec581c7346a22606bec620ed074b0690c7df0ef9f50ce1a761
+          env:
+            - name: FOOTAGE_LEAFEN_URL
+              value: http://leafen.manafishrov-leafen.svc.cluster.local
+            - name: FOOTAGE_APP_USER
+              value: footage@manafishrov.com
+            - name: FOOTAGE_DRIVE
+              value: 0AgXjakduk47cPmEuT_6UWpyNwN5o55C
+            # A first run on some fifty videos. Take this out to index all of
+            # them; never narrow it again, as what is left out counts as deleted.
+            - name: FOOTAGE_ONLY
+              value: Best of Content Bank
+            - name: FOOTAGE_SKIP
+              value: SFX;Assets;subtitle-tool
+            - name: FOOTAGE_VISION_URL
+              value: http://cliproxy.cliproxy.svc.cluster.local:8317/v1
+            - name: FOOTAGE_VISION_MODEL
+              value: kimi-k3.1-pro
+            - name: FOOTAGE_DEVICE
+              value: cuda
+            - name: TZ
+              value: Europe/Oslo
+          envFrom:
+            - secretRef:
+                name: footage
+          ports:
+            - name: http
+              containerPort: 8080
+          # The first start downloads the models before it answers.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 180
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 60
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: "1"
+              memory: 4Gi
+            limits:
+              cpu: "8"
+              memory: 8Gi
+              nvidia.com/gpu: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: cache
+              mountPath: /cache
+            - name: temp
+              mountPath: /tmp
+      volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: footage-cache
+        # One original at a time. An emptyDir would sit in the node's memory.
+        - name: temp
+          ephemeral:
+            volumeClaimTemplate:
+              spec:
+                accessModes:
+                  - ReadWriteOnce
+                storageClassName: openebs-single-replica
+                resources:
+                  requests:
+                    storage: 50Gi

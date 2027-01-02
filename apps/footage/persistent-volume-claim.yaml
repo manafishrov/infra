@@ -1,0 +1,13 @@
+# Downloaded models only, so it has no backup.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: footage-cache
+  namespace: manafishrov-leafen
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: openebs-single-replica
+  resources:
+    requests:
+      storage: 10Gi

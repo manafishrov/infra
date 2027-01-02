@@ -17,7 +17,7 @@ consumer cluster repo, not here.
 - `apps/<name>/` — per-app bundle (Namespace, NetworkPolicy, HTTPRoute,
   Services, StatefulSet/Deployment). App secrets live at
   `../infra-secrets/apps/<name>/`.
-  - Apps: `beta-site`, `hermes`, `leafen`, `nextcloud`, `pocket-id`, `stalwart`,
+  - Apps: `beta-site`, `footage`, `hermes`, `leafen`, `nextcloud`, `pocket-id`, `stalwart`,
     `vaultwarden`
 - `public-redirects/` — shared public namespace + redirect HTTPRoutes
 - `tofu/<stack>/` — one OpenTofu root module per stack:
