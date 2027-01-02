@@ -257,9 +257,10 @@ spec:
             requests:
               memory: 512Mi
               cpu: 250m
+            # Editing and exporting video takes what it gets.
             limits:
-              memory: 2Gi
-              cpu: "1"
+              memory: 8Gi
+              cpu: "4"
           startupProbe:
             httpGet:
               path: /health
@@ -291,6 +292,8 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: work
+              mountPath: /opt/work
             - name: vault
               mountPath: /run/secrets/vault
               readOnly: true
@@ -660,6 +663,9 @@ spec:
         - name: bootstrap-config
           configMap:
             name: hermes-bootstrap
+        - name: work
+          persistentVolumeClaim:
+            claimName: hermes-work
         - name: vault
           secret:
             secretName: hermes-env
