@@ -52,10 +52,7 @@ spec:
               value: footage@manafishrov.com
             - name: FOOTAGE_DRIVE
               value: 0AgXjakduk47cPmEuT_6UWpyNwN5o55C
-            # A first run on some fifty videos. Take this out to index all of
-            # them; never narrow it again, as what is left out counts as deleted.
-            - name: FOOTAGE_ONLY
-              value: Best of Content Bank
+            # Never set FOOTAGE_ONLY: what is left out counts as deleted.
             - name: FOOTAGE_SKIP
               value: subtitle-tool;.*
             - name: FOOTAGE_VISION_URL
