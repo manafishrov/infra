@@ -307,6 +307,10 @@ spec:
               mountPath: /tmp
             - name: work
               mountPath: /opt/work
+            - name: bootstrap-config
+              mountPath: /etc/gai.conf
+              subPath: gai.conf
+              readOnly: true
             - name: vault
               mountPath: /run/secrets/vault
               readOnly: true
