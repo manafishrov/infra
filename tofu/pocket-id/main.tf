@@ -71,7 +71,12 @@ resource "pocketid_client" "leafen" {
 }
 
 # Whoever can open these screens can use every account the agent is signed in
-# to, so only administrators may.
+# to, so they have a group of their own.
+resource "pocketid_group" "hermes" {
+  name          = "hermes"
+  friendly_name = "Hermes Users"
+}
+
 resource "pocketid_client" "hermes" {
   name = "Hermes"
   callback_urls = [
@@ -80,5 +85,5 @@ resource "pocketid_client" "hermes" {
   ]
   launch_url          = "https://hermes-browser.manafishrov.com"
   pkce_enabled        = true
-  allowed_user_groups = [pocketid_group.admin.id]
+  allowed_user_groups = [pocketid_group.hermes.id]
 }
