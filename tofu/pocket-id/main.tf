@@ -64,16 +64,10 @@ resource "pocketid_client" "leafen" {
   name = "Hub"
   # Leafen makes the ID in this address when its Pocket ID connection is
   # created, so a rebuilt Leafen needs a new one.
-  callback_urls = ["https://hub.manafishrov.com/api/leafen/v1/auth/providers/oidc-bmdw3am0dxqlddu/callback"]
-  launch_url    = "https://hub.manafishrov.com"
-  pkce_enabled  = true
-  # The other groups only keep people signed in until they are all in leafen's.
-  allowed_user_groups = sort([
-    pocketid_group.leafen.id,
-    pocketid_group.nextcloud.id,
-    pocketid_group.admin.id,
-    pocketid_group.management.id,
-  ])
+  callback_urls       = ["https://hub.manafishrov.com/api/leafen/v1/auth/providers/oidc-bmdw3am0dxqlddu/callback"]
+  launch_url          = "https://hub.manafishrov.com"
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.leafen.id]
 }
 
 # Whoever can open these screens can use every account the agent is signed in
