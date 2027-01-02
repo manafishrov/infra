@@ -43,6 +43,18 @@ spec:
             value: "2"
       terminationGracePeriodSeconds: 75
       affinity:
+        # Its graphics card is a shared one, and the footage service fills its
+        # own, so rather the other.
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                namespaces:
+                  - manafishrov-leafen
+                labelSelector:
+                  matchLabels:
+                    app: footage
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
@@ -261,6 +273,7 @@ spec:
             limits:
               memory: 8Gi
               cpu: "4"
+              nvidia.com/gpu: 1
           startupProbe:
             httpGet:
               path: /health
