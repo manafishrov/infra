@@ -11,6 +11,19 @@ spec:
   hostnames:
     - hub.manafishrov.com
   rules:
+    # An app can only open places in Leafen's own services, not the start
+    # screen. The Footage app's way back to it asks for this address instead.
+    - matches:
+        - path:
+            type: Exact
+            value: /drive/start
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
     # Manafish icons in place of Leafen's. A rule takes at most eight matches.
     - matches:
         - path:
