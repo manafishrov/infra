@@ -242,12 +242,6 @@ spec:
                 secretKeyRef:
                   name: hermes-env
                   key: SLACK_APP_TOKEN
-            # Comma-separated messenger user IDs. Everyone else is ignored.
-            - name: SLACK_ALLOWED_USERS
-              valueFrom:
-                secretKeyRef:
-                  name: hermes-env
-                  key: SLACK_ALLOWED_USERS
           resources:
             requests:
               memory: 512Mi

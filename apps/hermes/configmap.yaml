@@ -57,6 +57,19 @@ data:
       slack:
         enabled: true
         gateway_restart_notification: false
+        # Who Hermes answers, by messenger user ID: allow_from in direct
+        # messages, group_allow_from in channels. Everyone else is ignored.
+        # SLACK_ALLOWED_USERS would override both, so it must stay unset.
+        unauthorized_dm_behavior: ignore
+        allow_from:
+          - U2DOS52L7NFQFYSX # Michael
+        group_allow_from:
+          - U2DOS52L7NFQFYSX # Michael
+          - UUY0ANFMVILOYD8W # Mathias
+          - U2HVZ1J5S2Y7OSBO # Stian
+        # Channels where it answers without being mentioned.
+        free_response_channels:
+          - CGV9JCKTZU3567Q9 # hermes
 
     agent:
       reasoning_effort: high
