@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: footage
-          image: ghcr.io/manafishrov/footage:main@sha256:ddada51aaae982c167f8205c9f7311772e0eb0b1b989f92ca23a678de9eaf9de
+          image: ghcr.io/manafishrov/footage:main@sha256:76836ff84f516375a1717e5268a5744a4e4e4a501bf23bb1dbdf822debeb0ee7
           env:
             - name: FOOTAGE_LEAFEN_URL
               value: http://leafen.manafishrov-leafen.svc.cluster.local
