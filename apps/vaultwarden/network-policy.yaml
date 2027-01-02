@@ -21,6 +21,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Hermes comes through the Gateway too, but under its own identity.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: manafishrov-hermes
+            k8s:app: hermes
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
