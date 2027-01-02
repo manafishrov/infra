@@ -1,16 +1,19 @@
-# Pocket ID sends no email: everyone's address is a mailbox that itself needs a
-# Pocket ID login, so an emailed code can't help someone who is locked out. Use a
-# one-time login link from the admin page, or `pocket-id one-time-access-token`
-# in the pod. Keep these values set: the provider leaves live settings as they
-# are when they are removed from here.
+# Emails are for verifying addresses and for notices about sign-ins. Login codes
+# stay off: everyone's address is a mailbox that itself needs a Pocket ID login,
+# so a code can't help someone who is locked out. Use a one-time login link from
+# the admin page, or `pocket-id one-time-access-token` in the pod.
 resource "pocketid_application_config" "recovery" {
-  smtp_enabled  = "false"
-  smtp_host     = ""
-  smtp_port     = ""
-  smtp_from     = ""
-  smtp_user     = ""
-  smtp_password = ""
+  smtp_enabled = "true"
+  smtp_host    = "mail-eu.smtp2go.com"
+  smtp_port    = "465"
+  smtp_tls     = "tls"
+  smtp_from    = "no-reply@manafishrov.com"
+  smtp_user    = "pocket-id-manafish"
+  # Never kept in the state. Raise the version to send a new password.
+  smtp_password_wo         = var.manafishrov_pocketid_smtp_password
+  smtp_password_wo_version = 1
 
+  email_verification           = "optional"
   email_login_codes            = "disabled"
   email_login_codes_for_admins = "false"
 }
