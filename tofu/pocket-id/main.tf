@@ -55,6 +55,11 @@ resource "pocketid_client" "nextcloud" {
   ])
 }
 
+resource "pocketid_group" "leafen" {
+  name          = "leafen"
+  friendly_name = "Leafen Users"
+}
+
 resource "pocketid_client" "leafen" {
   name = "Hub"
   # Leafen makes the ID in this address when its Pocket ID connection is
@@ -62,8 +67,9 @@ resource "pocketid_client" "leafen" {
   callback_urls = ["https://hub.manafishrov.com/api/leafen/v1/auth/providers/oidc-bmdw3am0dxqlddu/callback"]
   launch_url    = "https://hub.manafishrov.com"
   pkce_enabled  = true
-  # The hub replaces Nextcloud, so the same people get in.
+  # The other groups only keep people signed in until they are all in leafen's.
   allowed_user_groups = sort([
+    pocketid_group.leafen.id,
     pocketid_group.nextcloud.id,
     pocketid_group.admin.id,
     pocketid_group.management.id,
