@@ -4,6 +4,10 @@ metadata:
   name: hermes-bootstrap
   namespace: manafishrov-hermes
 data:
+  # IPv6 goes into the NetBird tunnel, which has no way out for it. Programs
+  # that try one address after the other would wait for it each time.
+  gai.conf: |
+    precedence ::ffff:0:0/96 100
   config.yaml: |
     model:
       provider: openai-api
