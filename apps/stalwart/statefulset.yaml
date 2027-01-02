@@ -111,7 +111,7 @@ spec:
               name: temp
         # Recursive resolver for Stalwart's own lookups; see stalwart-resolver.
         - name: resolver
-          image: docker.io/klutchell/unbound:v1.26.2@sha256:50cbeb32b5838a829a7226b19cb151f9535bd7f9f3190f950780f452fe807478
+          image: docker.io/klutchell/unbound:v1.26.2@sha256:8443262fa41fd22c18c6d98c25b350076fec05eb57bd1583f0f3bb7098419e47
           args:
             - -d
             - -c
