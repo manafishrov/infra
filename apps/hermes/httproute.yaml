@@ -9,7 +9,7 @@ spec:
       namespace: gateway
       sectionName: https
   hostnames:
-    - hermes-android.manafishrov.com
+    - hermes-phone.manafishrov.com
   rules:
     - matches:
         - path:

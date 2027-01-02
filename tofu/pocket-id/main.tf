@@ -75,8 +75,8 @@ resource "pocketid_client" "leafen" {
 resource "pocketid_client" "hermes" {
   name = "Hermes"
   callback_urls = [
-    "https://hermes-android.manafishrov.com/oauth2/callback",
     "https://hermes-browser.manafishrov.com/oauth2/callback",
+    "https://hermes-phone.manafishrov.com/oauth2/callback",
   ]
   launch_url          = "https://hermes-browser.manafishrov.com"
   pkce_enabled        = true

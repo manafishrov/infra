@@ -210,7 +210,7 @@ spec:
             - name: ANDROID_SERIAL
               value: 127.0.0.1:5555
             - name: ANDROID_VIEW_URL
-              value: https://hermes-android.manafishrov.com/vnc.html?autoconnect=true&resize=scale&view_only=false&reconnect=true
+              value: https://hermes-phone.manafishrov.com/vnc.html?autoconnect=true&resize=scale&view_only=false&reconnect=true
             - name: API_SERVER_ENABLED
               value: "true"
             - name: API_SERVER_HOST
@@ -481,7 +481,7 @@ spec:
             - --redeem-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/token
             - --oidc-jwks-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/.well-known/jwks.json
             - --profile-url=http://pocket-id-internal.manafishrov-pocket-id.svc.cluster.local:1411/api/oidc/userinfo
-            - --redirect-url=https://hermes-android.manafishrov.com/oauth2/callback
+            - --redirect-url=https://hermes-phone.manafishrov.com/oauth2/callback
             - --http-address=0.0.0.0:4180
             - --upstream=http://127.0.0.1:6081
             - --email-domain=*
@@ -498,7 +498,7 @@ spec:
             - --cookie-samesite=lax
             - --cookie-refresh=1h
             - --cookie-expire=12h
-            - --whitelist-domain=hermes-android.manafishrov.com
+            - --whitelist-domain=hermes-phone.manafishrov.com
             - --pass-access-token=false
             - --pass-user-headers=false
             - --silence-ping-logging=true

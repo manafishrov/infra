@@ -123,13 +123,13 @@ locals {
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
-    hermes_android = {
-      name    = "hermes-android"
+    hermes_browser = {
+      name    = "hermes-browser"
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
-    hermes_browser = {
-      name    = "hermes-browser"
+    hermes_phone = {
+      name    = "hermes-phone"
       type    = "CNAME"
       content = "router.asgard.michaelbrusegard.com"
     }
