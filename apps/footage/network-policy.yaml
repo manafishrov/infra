@@ -57,6 +57,7 @@ spec:
         - matchPattern: "*.huggingface.co"
         - matchPattern: "*.hf.co"
         - matchPattern: "*.*.hf.co"
+        - matchPattern: "*.*.*.hf.co"
       toPorts:
         - ports:
             - port: "443"
