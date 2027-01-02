@@ -240,6 +240,9 @@ spec:
             # if it were Slack.
             - name: SLACK_API_BASE_URL
               value: https://hub.manafishrov.com/messenger/api/
+            # #hermes, for what it sends by itself, such as reminders.
+            - name: SLACK_HOME_CHANNEL
+              value: CGV9JCKTZU3567Q9
             - name: SLACK_BOT_TOKEN
               valueFrom:
                 secretKeyRef:
